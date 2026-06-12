@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMP10001 Python 复习练习台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#1e293b;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto}
+header{background:#4338ca;color:#fff;padding:20px}
+header .kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c7d2fe;margin-bottom:4px}
+header h1{font-size:22px}
+header p{font-size:13px;color:#e0e7ff;margin-top:4px}
+.tabs{background:#4338ca;position:sticky;top:0;z-index:20;display:flex;gap:4px;padding:0 16px}
+.tab{background:none;border:none;color:#c7d2fe;font-size:14px;padding:12px 14px;border-bottom:2px solid transparent;cursor:pointer}
+.tab.active{color:#fff;font-weight:600;border-bottom-color:#fff}
+main{padding:16px}
+.hidden{display:none}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.muted{color:#64748b;font-size:12px}
+.hint{color:#94a3b8;font-size:12px;margin-top:10px;line-height:1.6}
+/* controls */
+.controls{margin-bottom:12px}
+#search{width:100%;padding:9px 12px;border:none;background:#fff;border-radius:9px;font-size:14px;border:1px solid #e2e8f0;margin-bottom:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fbtn{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer}
+.fbtn.active{background:#4f46e5;color:#fff;border-color:#4f46e5}
+#lcount{margin-left:auto}
+/* worksheet */
+.ws-head{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:none;text-align:left;cursor:pointer}
+.ws-head:hover{background:#f8fafc}
+.ws-title{font-weight:600}
+.ws-zh{margin-left:2px}
+.ws-count{margin-left:auto}
+.chev{display:inline-block;color:#94a3b8;transition:transform .15s;font-size:12px}
+.ws.open>.ws-head .chev,.topic.open .topic-head .chev{transform:rotate(90deg)}
+.ws-body{display:none;border-top:1px solid #f1f5f9}
+.ws.open .ws-body{display:block}
+/* topic */
+.topic{padding:10px 14px;border-bottom:1px solid #f1f5f9}
+.topic:last-child{border-bottom:none}
+.topic-head{display:flex;align-items:flex-start;gap:10px}
+.chk{margin-top:2px;width:20px;height:20px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:transparent;font-size:13px;line-height:1;cursor:pointer;flex:none}
+.chk.on{background:#10b981;border-color:#10b981;color:#fff}
+.topic-title{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:none;border:none;text-align:left;cursor:pointer;padding:0}
+.topic.done .t-en{color:#94a3b8;text-decoration:line-through}
+.t-en{font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tier-3 .dot{background:#f43f5e}.tier-2 .dot{background:#f59e0b}.tier-1 .dot{background:#0ea5e9}.tier-0 .dot{background:#cbd5e1}
+.badge{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid}
+.tier-3 .badge{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.tier-2 .badge{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.tier-1 .badge{background:#f0f9ff;color:#0369a1;border-color:#bae6fd}
+.tier-0 .badge{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}
+.lesson{display:none;margin:12px 0 4px 30px;flex-direction:column;gap:12px}
+.topic.open .lesson{display:flex}
+.box{border-radius:9px;padding:10px 12px}
+.box.cn{background:#eef2ff}.box.en{background:#f1f5f9}
+.lbl{font-size:11px;font-weight:600;color:#6366f1;margin-bottom:3px}
+.box.en .lbl{color:#64748b}
+.box p{font-size:14px;white-space:pre-line}
+.box.en p{color:#475569;font-size:13px}
+pre.code{background:#0f172a;color:#e2e8f0;font-size:12px;border-radius:9px;padding:12px;overflow-x:auto;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+/* quiz */
+.quiz{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:10px}
+.qlabel{font-size:11px;font-weight:600;color:#4f46e5;margin-bottom:5px}
+.qtext{font-size:13.5px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.55;color:#334155}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opt{text-align:left;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace}
+.opt.correct{background:#ecfdf5;border-color:#6ee7b7}
+.opt.wrong{background:#fef2f2;border-color:#fca5a5}
+.opt.dim{opacity:.55}
+.answered .opt{cursor:default}
+.inrow{display:flex;gap:8px;margin-top:8px}
+.ans-in{flex:1;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.sbtn{font-size:12px;padding:7px 14px;border-radius:8px;border:none;background:#4f46e5;color:#fff;cursor:pointer;flex:none}
+.feedback{font-size:13px;margin-top:8px;line-height:1.55}
+.feedback:empty{display:none}
+.feedback{background:#eef2ff;border-left:3px solid #818cf8;padding:8px;border-radius:6px}
+.feedback.good{background:#ecfdf5;border-left-color:#10b981;color:#047857}
+.feedback.warn{background:#fffbeb;border-left-color:#f59e0b;color:#92400e}
+/* exam */
+.papers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pbtn{font-size:13px;padding:8px 14px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer}
+.pbtn.active{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.examhead{padding:14px}
+.examhead h2{font-size:16px}
+.timerrow{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.timer{background:#0f172a;color:#fff;font-family:ui-monospace,monospace;font-size:18px;padding:6px 12px;border-radius:8px}
+.warn-banner{font-size:12px;color:#b45309;background:#fffbeb;border-radius:8px;padding:8px;margin-top:12px;line-height:1.6}
+.qhead{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#f8fafc;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
+.qh-title{font-weight:600;font-size:14px}
+.qhead .muted{margin-left:auto}
+.qdesc{padding:8px 14px 0;line-height:1.6}
+pre.code.dark{margin:12px 14px;border-radius:9px}
+.parts{}
+.epart{padding:12px 14px;border-top:1px solid #f1f5f9}
+.prow{display:flex;gap:8px;align-items:flex-start}
+.plabel{font-size:12px;font-weight:700;color:#4f46e5;flex:none;min-width:46px;margin-top:2px}
+.answer{display:none;margin-top:8px;font-size:13px;white-space:pre-wrap;line-height:1.6;border-left:3px solid #10b981;padding-left:12px;color:#047857;font-family:ui-monospace,Menlo,Consolas,monospace}
+.epart.open .answer{display:block}
+.zhq{font-size:12px;color:#4338ca;background:#eef2ff;border-radius:6px;padding:6px 9px;margin-top:6px;line-height:1.55;white-space:pre-wrap}
+#exam.zh-off .zhq{display:none}
+#exam.zh-off .qdesc .zhpart{display:none}
+.my-ans{width:100%;min-height:60px;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;resize:vertical;background:#fffdf5}
+.my-ans:focus{outline:none;border-color:#818cf8;background:#fff}
+.ansrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.reveal{margin-top:8px}
+.badge2{font-size:11px;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}
+.tag-must{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+.tag-maybe{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+.tipbox{padding:14px}
+.tipbox ol{margin:8px 0 0 18px;font-size:13.5px;line-height:1.8}
+.card>p{padding:0 14px 12px;font-size:13.5px}
+.card>h2{padding:14px 14px 4px;font-size:16px}
+
+</style></head><body>
+<div class="wrap">
+  <header><div class="kicker">COMP10001 · Foundations of Computing · 机考冲刺</div>
+    <h1>Python 跟学复习台</h1><p>从头跟着学 · 中英对照 · 边学边练 · 真题模考</p></header>
+  <nav class="tabs">
+    <button class="tab active" data-action="tab" data-m="learn">跟学 Learn</button>
+    <button class="tab" data-action="tab" data-m="exam">真题 Exam</button>
+    <button class="tab" data-action="tab" data-m="patterns">规律 Patterns</button>
+  </nav>
+  <main><div id="learn"></div><div id="exam" class="hidden"></div><div id="patterns" class="hidden"></div></main>
+</div>
+<script>
+const TIERS = {
+  3: { zh: "必考", dot: "bg-rose-500", chip: "bg-rose-50 text-rose-700 ring-rose-200" },
+  2: { zh: "重点", dot: "bg-amber-500", chip: "bg-amber-50 text-amber-700 ring-amber-200" },
+  1: { zh: "了解", dot: "bg-sky-500", chip: "bg-sky-50 text-sky-700 ring-sky-200" },
+  0: { zh: "不计分", dot: "bg-slate-300", chip: "bg-slate-100 text-slate-500 ring-slate-200" },
+};
+
+// 答案标准化：去空格、统一引号，便于宽松比对
+function norm(s) {
+  return String(s).replace(/[\u201C\u201D\u2018\u2019]/g, "'").replace(/"/g, "'").replace(/\s+/g, "");
+}
+
+// 每课字段: en/zh 名称, pr 重要度, pts, cn 中文讲, en2 英文讲, eg 例子[], quiz []
+// quiz: {t:"mc",q,opts:[],ans:idx,ex} 或 {t:"in",q,accept:[],show,ex,hint}
+const LESSONS = [
+  { n: 1, title: "Introductory Exercises", zh: "入门练习", topics: [
+    { id:"1a", en:"print()", zh:"输出", pr:3, pts:1,
+      cn:"print() 让 Python 把东西显示到屏幕。文字（字符串 string）要用引号包起来，数字不用。多个值用逗号隔开，输出时中间自动加一个空格。",
+      en2:"print() displays output. Strings need quotes; numbers don't. Commas between values insert a single space.",
+      eg:['print("Hello")        # Hello','print(3 + 4)          # 7','print("Sam", "Lee")   # Sam Lee'],
+      quiz:[
+        {t:"in",q:'print("I am", 18, "years old") 会显示什么？',accept:["I am 18 years old"],show:"I am 18 years old",ex:"逗号隔开的值之间各加一个空格，数字 18 直接显示。"},
+        {t:"mc",q:'print(10 + 5) 和 print("10 + 5") 分别显示？',opts:["都显示 15","都显示 10 + 5","15  和  10 + 5","10 + 5  和  15"],ans:2,ex:"没引号是算式 → 15；有引号是字符串，原样显示 → 10 + 5。"},
+      ]},
+    { id:"1b", en:"Mathematical expressions", zh:"数学表达式", pr:3, pts:2,
+      cn:"运算符优先级：** 幂最高，其次 * / // %（同级从左到右），最后 + -。// 是整除（取商丢小数），% 是取余数。真题 Q1 必考。",
+      en2:"Precedence: ** > (* / // %) > (+ -). // floor-divides, % gives remainder.",
+      eg:['7 // 2     # 3  (整除取商)','7 % 2      # 1  (余数)','2 + 3 * 4 // 5   # 4'],
+      quiz:[
+        {t:"in",q:"2 + 3 * 4 // 5 = ?",accept:["4"],show:"4",ex:"3*4=12 → 12//5=2 → 2+2=4。先乘除整除后加减。"},
+        {t:"in",q:"4 - 12 % 5 * 3 = ?  (真题 Q1b)",accept:["-2"],show:"-2",ex:"12%5=2 → 2*3=6 → 4-6=-2。% 和 * 同级从左到右。"},
+        {t:"mc",q:"17 // 5 和 17 % 5 分别是？",opts:["3 和 2","2 和 3","3 和 3","3.4 和 2"],ans:0,ex:"17÷5 商 3 余 2。// 给商，% 给余数。"},
+      ]},
+    { id:"1c", en:"Comments and errors", zh:"注释与错误", pr:1, pts:0,
+      cn:"# 开头是注释，运行时被忽略，用来给人看。常见错误类型：SyntaxError(写法错)、NameError(变量没定义)、TypeError(类型不对)。",
+      en2:"# starts a comment (ignored when run). Common errors: SyntaxError, NameError, TypeError.",
+      eg:['# 这是注释','x = 5  # 行末也能写注释'],
+      quiz:[{t:"mc",q:"用了一个没定义过的变量，会报什么错？",opts:["SyntaxError","NameError","TypeError","ValueError"],ans:1,ex:"变量名找不到 → NameError。"}]},
+    { id:"1d", en:"Strings", zh:"字符串", pr:2, pts:1,
+      cn:"字符串就是文字，用引号包起来。可以用 + 拼接、* 重复、len() 取长度。",
+      en2:"Strings are text in quotes. + joins, * repeats, len() gives length.",
+      eg:['"ab" + "cd"    # \'abcd\'','"ab" * 3       # \'ababab\'','len("hello")   # 5'],
+      quiz:[
+        {t:"in",q:'"a" + "fine" + "day" = ?  (真题 Q1d)',accept:["'afineday'","afineday"],show:"'afineday' (str)",ex:"+ 把字符串首尾相连，中间不加空格。"},
+        {t:"in",q:'"ha" * 3 = ?',accept:["'hahaha'","hahaha"],show:"'hahaha'",ex:"字符串 * 数字 = 重复那么多次。"},
+      ]},
+    { id:"1e", en:"Variables", zh:"变量", pr:2, pts:0,
+      cn:"变量是给值起的名字，用 = 赋值（右边算出来，存到左边的名字里）。名字区分大小写，要先赋值再使用。",
+      en2:"A variable names a value via =. Case-sensitive; assign before use.",
+      eg:['score = 90','score = score + 5   # 现在 score 是 95'],
+      quiz:[{t:"in",q:"执行后 x 是多少？\nx = 4\nx = x * 2\nx = x + 1",accept:["9"],show:"9",ex:"x=4 → x=8 → x=9。每行右边先算再存回 x。"}]},
+    { id:"1f", en:"Input", zh:"输入", pr:2, pts:1,
+      cn:"input() 读用户输入，但⚠它永远返回字符串！要做算术必须先用 int() 或 float() 转换。这是超常见的坑。",
+      en2:"input() ALWAYS returns a string. Convert with int()/float() before arithmetic.",
+      eg:['age = int(input("Age: "))','next_year = age + 1'],
+      quiz:[{t:"mc",q:"x = input() 输入 5，然后 x + 1 会怎样？",opts:["得到 6","得到 '51'","报 TypeError","得到 5"],ans:2,ex:"input 返回字符串 '5'，字符串不能和整数相加 → TypeError。要写 int(x)+1。"}]},
+  ]},
+  { n: 2, title: "Numerical expressions", zh: "数值表达式", topics: [
+    { id:"2a", en:"Expressions and Data Types", zh:"表达式与数据类型", pr:3, pts:0,
+      cn:"用 type() 查类型。考试 Q1 要你同时答对【值】和【类型】，所以必须分清：int 整数、float 小数、str 字符串、bool 真假、list 列表、tuple 元组、set 集合。",
+      en2:"type() reveals the type. Exam Q1 needs BOTH value AND type. Know them apart.",
+      eg:['type(10)      # int','type(10 / 2)  # float','type("hi")    # str','type((1, 2))  # tuple'],
+      quiz:[{t:"mc",q:"10 / 2 的结果和类型是？",opts:["5 , int","5.0 , float","5.0 , int","5 , float"],ans:1,ex:"/ 永远给 float，所以是 5.0 且类型 float。"}]},
+    { id:"2b", en:"Integers and floats", zh:"整数与浮点", pr:3, pts:1,
+      cn:"int 是整数，float 是带小数点的数。运算里只要出现一个 float，结果就是 float。/ 永远给 float，// 给 int。",
+      en2:"Any float in an operation makes the result a float. / → float, // → int.",
+      eg:['10 / 2    # 5.0 (float)','10 // 2   # 5   (int)','3 + 0.0   # 3.0'],
+      quiz:[{t:"in",q:"[x/2 for x in range(1,5)] = ?  (真题 Q1h)",accept:["[0.5,1.0,1.5,2.0]"],show:"[0.5, 1.0, 1.5, 2.0]",ex:"x 取 1,2,3,4，各除以 2。/ 给 float，所以都是小数。"}]},
+    { id:"2c", en:"Type conversions and input", zh:"类型转换与输入", pr:3, pts:2,
+      cn:"int()/float()/str() 互相转换。从 input 拿到的字符串要转数字才能算。注意 int() 直接截断小数，不四舍五入。",
+      en2:"int()/float()/str() convert types. int() truncates (no rounding).",
+      eg:['int("12")    # 12','float("3.5") # 3.5','int(3.9)     # 3'],
+      quiz:[
+        {t:"in",q:'int("12") + int("3") = ?',accept:["15"],show:"15",ex:"先各自转成数字 12 和 3，再相加 = 15。"},
+        {t:"in",q:'"12" + "3" = ?',accept:["'123'","123"],show:"'123' (str)",ex:"两个都是字符串，+ 是拼接 → '123'。和上一题对比记牢。"},
+      ]},
+    { id:"2d", en:"More operators", zh:"更多运算符", pr:2, pts:2,
+      cn:"复合赋值 += -= *= 是简写（x += 3 等于 x = x + 3）。比较 == != < > <= >= 返回 bool。注意 True 当 1、False 当 0，所以 True+True=2。",
+      en2:"Augmented assignment (+=). Comparisons return bool. True==1, False==0.",
+      eg:['x = 5','x += 3   # 8','(False,) * (True + True)  # (False, False)'],
+      quiz:[{t:"in",q:"(False,) * (True + True) = ?  (真题 Q1j)",accept:["(False,False)"],show:"(False, False)",ex:"True+True=2，元组 *2 = 重复两次 → (False, False)。"}]},
+    { id:"2e", en:"Number bases (hex/binary)", zh:"进制转换", pr:2, pts:0,
+      cn:"hex(n) 把整数转成十六进制字符串(带 '0x' 前缀)，bin(n) 转二进制(带 '0b')。int('ff', 16) 反过来按16进制读。2024真题 Q1 考了 hex()。",
+      en2:"hex(n)→'0x..' string, bin(n)→'0b..'. int(s, 16) parses hex.",
+      eg:["hex(16)   # '0x10'","hex(5)    # '0x5'","bin(5)    # '0b101'","int('ff', 16)  # 255"],
+      quiz:[{t:"in",q:"hex(16) + hex(5) = ?  (真题 2024 Q1g)",accept:["'0x100x5'","0x100x5"],show:"'0x100x5'",ex:"hex(16)='0x10'，hex(5)='0x5'，两个字符串拼接 → '0x100x5'。"}]},
+  ]},
+  { n: 3, title: "Conditionals", zh: "条件判断", topics: [
+    { id:"3a", en:"Conditionals (and/or/not)", zh:"条件基础", pr:3, pts:0,
+      cn:"and 两边都真才真；or 有一边真就真；not 取反。⚠2024真题考点：a and b / a or b 返回的是【操作数本身】不是 True/False！'fish' and 'chips' → 'chips'（两个都真，and 返回后一个）；'' or 'x' → 'x'。",
+      en2:"and/or return one of the OPERANDS, not a bool. 'fish' and 'chips' → 'chips'.",
+      eg:["(3 > 1) and (1 > 2)   # False","'fish' and 'chips'    # 'chips'","'' or 'backup'        # 'backup'","0 or 5                # 5"],
+      quiz:[
+        {t:"mc",q:"(3 > 1) and (1 > 2) 的结果？",opts:["True","False","Error","None"],ans:1,ex:"and 要两边都真，1>2 是 False，整体 False。"},
+        {t:"in",q:"'fish' and 'chips' = ?  (真题 2024 Q1i)",accept:["'chips'","chips"],show:"'chips'",ex:"两个字符串都'真'，and 返回后面那个 'chips'。and/or 返回的是操作数，不是 True/False！"},
+      ]},
+    { id:"3b", en:"If Statements", zh:"if 语句", pr:3, pts:4,
+      cn:"if / elif / else 按顺序判断，只走第一个为真的分支，其余跳过。缩进(4 空格)决定哪些代码属于这个分支。",
+      en2:"if/elif/else runs only the FIRST true branch. Indentation defines the block.",
+      eg:['if x > 90:','    grade = "H1"','elif x > 70:','    grade = "H2"','else:','    grade = "fail"'],
+      quiz:[
+        {t:"in",q:"x = 7 时打印什么？\nif x % 2 == 0:\n    print('even')\nelif x > 5:\n    print('big odd')\nelse:\n    print('other')",accept:["bigodd","big odd"],show:"big odd",ex:"7 不是偶数跳过 if；7>5 为真走 elif；else 不执行。"},
+        {t:"mc",q:"if...elif 和 写两个独立 if 的区别？",opts:["没区别","if/elif 最多进一个分支","独立 if 只进一个","elif 会全部执行"],ans:1,ex:"if/elif/else 只进第一个为真的；两个独立 if 各自判断、可能都执行。"},
+      ]},
+  ]},
+  { n: 4, title: "Sequences", zh: "序列与切片", topics: [
+    { id:"4a", en:"Introduction", zh:"序列简介", pr:1, pts:0,
+      cn:"字符串、列表、元组都是序列：元素按位置(索引)排列，可以取出某个位置、也可以切一段。",
+      en2:"Strings, lists, tuples are sequences indexed by position.",
+      eg:['# 它们都能用 [] 取元素和切片'], quiz:[]},
+    { id:"4b", en:"String Indexing", zh:"字符串索引", pr:3, pts:1,
+      cn:"索引从 0 开始！s[0] 是第一个字符。负数从末尾数，s[-1] 是最后一个。索引越界会报 IndexError。",
+      en2:"Indexing starts at 0; s[-1] is the last char. Out of range → IndexError.",
+      eg:['s = "python"','s[0]   # \'p\'','s[-1]  # \'n\'','s[2]   # \'t\''],
+      quiz:[{t:"in",q:'"hello"[1] = ?  以及  "hello"[-1] = ?',accept:["'e'and'o'","eando","'e','o'","e,o"],show:"'e'  和  'o'",ex:"索引1是第二个字符 'e'；-1 是最后一个 'o'。",hint:"答 两个字符 即可"}]},
+    { id:"4c", en:"Substring slicing", zh:"切片", pr:3, pts:3,
+      cn:"s[start:stop:step] —— 含 start，不含 stop！省略 start=从头，省略 stop=到尾。step=-1 可以整体反转。这是机考最高频的点之一。⚠2025 练习卷还考了 word[:len(query)-1] 这种'切短一个'的 off-by-one 改错。",
+      en2:"s[start:stop:step] includes start, EXCLUDES stop. step=-1 reverses. Watch off-by-one bugs like [:len(q)-1].",
+      eg:['s = "computer"','s[1:5]   # \'ompu\'','s[:3]    # \'com\'','s[::-1]  # \'retupmoc\''],
+      quiz:[
+        {t:"in",q:'"sunshine"[2:5] = ?  (真题 Q1e)',accept:["'nsh'","nsh"],show:"'nsh'",ex:"取索引 2,3,4（不含5）：n s h。"},
+        {t:"in",q:'"python"[::-1] = ?',accept:["'nohtyp'","nohtyp"],show:"'nohtyp'",ex:"step=-1 整体反转。"},
+        {t:"in",q:'"abcdef"[-3:] = ?',accept:["'def'","def"],show:"'def'",ex:"从倒数第三个到结尾。"},
+        {t:"in",q:"(1, 2, 5, 4, 8, 7)[2:][1] = ?  (真题 Q1f)",accept:["4"],show:"4",ex:"先切 [2:] 得 (5,4,8,7)，再取索引 [1] = 4。"},
+        {t:"in",q:"query='app' 时 'application'[:len(query)-1] = ?  (2025 Q23 的 bug 来源)",accept:["'ap'","ap"],show:"'ap'",ex:"len('app')-1=2，切前两个字符 'ap'——比 query 短一个，所以永远匹配不上。修正要用 [:len(query)]。"},
+      ]},
+    { id:"4d", en:"Extension to lists and tuples", zh:"扩展到列表/元组", pr:3, pts:1,
+      cn:"索引和切片对列表、元组完全一样。序列还能用 * 重复、+ 拼接。元组用 ()，不可修改。",
+      en2:"Indexing/slicing work the same on lists/tuples. * repeats, + joins.",
+      eg:['[1, 3, 4] * 3   # [1,3,4,1,3,4,1,3,4]','(0,) * 3        # (0, 0, 0)','[10,20,30][1:]  # [20, 30]'],
+      quiz:[{t:"in",q:"[1, 3, 4] * 3 = ?  (真题 Q1c)",accept:["[1,3,4,1,3,4,1,3,4]"],show:"[1, 3, 4, 1, 3, 4, 1, 3, 4]",ex:"列表 *3 = 内容重复三遍连成一个新列表。"}]},
+  ]},
+  { n: 5, title: "Basic Functions and Methods", zh: "函数与方法", topics: [
+    { id:"5a", en:"Introduction to functions", zh:"函数简介", pr:2, pts:0,
+      cn:"函数把一段代码打包，给个名字，之后可反复调用。方法是属于某个对象的函数，用点号调用，如 s.upper()。",
+      en2:"Functions package reusable code. Methods belong to objects, e.g. s.upper().",
+      eg:['len("hi")        # 内置函数','"hi".upper()     # 方法 → \'HI\''], quiz:[]},
+    { id:"5b", en:"Defining functions", zh:"定义函数", pr:3, pts:2,
+      cn:"def 名字(参数): 然后缩进写函数体。return 把结果送回去，可以接着用；如果没写 return，函数返回 None。",
+      en2:"def name(params): then indent the body. return sends a value back; no return → None.",
+      eg:['def add(a, b):','    return a + b','','result = add(3, 4)   # 7'],
+      quiz:[{t:"mc",q:"print 和 return 的区别？",opts:["完全一样","print 显示到屏幕，return 把值交回去能继续用","return 只能用一次","print 更快"],ans:1,ex:"print 只是显示，函数外拿不到那个值；return 才能把结果传出来继续计算。机考最爱考。"}]},
+    { id:"5c", en:"More on functions / methods", zh:"函数与方法进阶", pr:3, pts:2,
+      cn:"常用字符串方法要会：.upper() .lower() 大小写，.strip() 去首尾空白，.split() 拆成列表，.replace() 替换，.isdigit() 判断是否全数字。考试 Q3/Q4 常用 .split() 和 .lower()。⚠'不分大小写比较'要两边都 .lower()——2025 练习卷 Q31 就考只 lower 了一边的 bug。",
+      en2:"Key string methods: .upper/.lower/.strip/.split/.replace/.isdigit. Case-insensitive compare needs .lower() on BOTH sides.",
+      eg:['" Hi ".strip()      # \'Hi\'','"a,b,c".split(",")  # [\'a\',\'b\',\'c\']','"+".join(["a","b","c"])  # \'a+b+c\'','"5".isdigit()       # True'],
+      quiz:[
+        {t:"in",q:'"one two three".split() 得到什么？',accept:["['one','two','three']"],show:"['one', 'two', 'three']",ex:".split() 不带参数时按空白拆分成列表。"},
+        {t:"in",q:'"+".join(["a", "b", "c"]) = ?  (真题 2024 Q1e)',accept:["'a+b+c'","a+b+c"],show:"'a+b+c'",ex:"join 用分隔符把列表元素连起来。注意是 分隔符.join(列表)。"},
+        {t:"in",q:'"+".join(text.split()) 把 text 的连续空白换成单个 + 号。"a  b   c".split() 先得到？',accept:["['a','b','c']"],show:"['a', 'b', 'c']",ex:"split() 把任意空白拆开，再用 + join 起来 → 'a+b+c'。真题 2024 Q2c。"},
+      ]},
+  ]},
+  { n: 6, title: "String Formatting", zh: "字符串格式化", topics: [
+    { id:"6a", en:"String Formatting", zh:"字符串格式化", pr:2, pts:2,
+      cn:"f-string 最常用：f\"{变量}\" 直接把变量塞进字符串。:.2f 保留两位小数，:>5 右对齐占5格，:<5 左对齐。注：2023 真题没考它，但别年可能考。",
+      en2:"f-strings: f\"{var}\". :.2f = 2 decimals, :>5 right-align width 5.",
+      eg:['name, s = "Sam", 3.14159','f"{name}: {s:.2f}"   # \'Sam: 3.14\'','f"{42:>5}"           # \'   42\''],
+      quiz:[{t:"in",q:'f"{3.14159:.2f}" = ?',accept:["'3.14'","3.14"],show:"'3.14'",ex:":.2f 保留两位小数（四舍五入）。"}]},
+  ]},
+  { n: 7, title: "Review", zh: "综合复习", topics: [
+    { id:"7a", en:"Review problems", zh:"综合练习", pr:1, pts:5,
+      cn:"这一单元是把前面学的条件、运算、字符串组合起来解题。没有新知识点，重在多写多练。建议直接去【真题】页练手。",
+      en2:"Integrative practice combining earlier topics. No new concepts.",
+      eg:['# 综合运用 if / 运算 / 字符串'], quiz:[]},
+  ]},
+  { n: 8, title: "Iteration", zh: "迭代 / 循环", topics: [
+    { id:"8a", en:"Introduction", zh:"循环简介", pr:1, pts:0,
+      cn:"循环让一段代码重复执行，避免复制粘贴。两种：while(条件循环) 和 for(遍历循环)。",
+      en2:"Loops repeat code. Two kinds: while (condition) and for (iterate).", eg:[], quiz:[]},
+    { id:"8b", en:"While loops", zh:"while 循环", pr:3, pts:1,
+      cn:"while 条件: 当条件为真就一直重复。一定要在循环里改变条件，让它最终变假，否则就是死循环。",
+      en2:"while repeats while the condition is true. Make it eventually false.",
+      eg:['n = 5','while n > 0:','    print(n)','    n -= 1   # 必须改变 n'],
+      quiz:[{t:"in",q:"打印的 count 是多少？\nn = 10\ncount = 0\nwhile n > 1:\n    n = n // 2\n    count += 1\nprint(count)",accept:["3"],show:"3",ex:"n: 10→5→2→1，循环 3 次后 n=1 不再 >1，停。"}]},
+    { id:"8c", en:"For loops", zh:"for 循环", pr:3, pts:2,
+      cn:"for 遍历序列或 range()。range(n) 给 0..n-1；range(a,b) 给 a..b-1；range(a,b,step) 带步长。注意 range 不含末尾那个数。",
+      en2:"for iterates a sequence or range(). range(n)=0..n-1; stop is excluded.",
+      eg:['for i in range(3): ...    # 0,1,2','for i in range(2,8,2): ... # 2,4,6','for ch in "abc": ...      # a,b,c'],
+      quiz:[
+        {t:"in",q:"打印的 total 是多少？\ntotal = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",accept:["10"],show:"10",ex:"i 取 1,2,3,4（不含5），累加 1+2+3+4=10。"},
+        {t:"mc",q:"range(2, 10, 3) 产生哪些数？",opts:["2,3,4...10","2,5,8","2,5,8,11","3,6,9"],ans:1,ex:"从2开始每次+3，不超过10（不含10）：2,5,8。"},
+      ]},
+    { id:"8d", en:"Converting between loops", zh:"循环互转", pr:2, pts:2,
+      cn:"for 适合已知次数或遍历序列；while 适合不知道循环几次、靠条件停。两者常可互相改写。",
+      en2:"for suits known counts; while suits condition-based stopping.", eg:[],
+      quiz:[{t:"mc",q:"已知要遍历列表里每个元素，用哪个最自然？",opts:["while","for","都不行","递归"],ans:1,ex:"遍历序列用 for 最直接。"}]},
+    { id:"8e", en:"Loop problems", zh:"循环综合题", pr:3, pts:3,
+      cn:"必须熟练的循环模式：累加(total+=x)、计数(count+=1)、找最大最小、逐步构造字符串/列表。2025 练习卷 Q32/Q33 就是纯'嵌套循环计数'和'字典计数找最大'。",
+      en2:"Master patterns: accumulate, count, find max/min, build up. 2025 Q32/Q33 are exactly these.",
+      eg:['largest = nums[0]','for x in nums:','    if x > largest:','        largest = x'],
+      quiz:[{t:"in",q:"补全：统计列表 nums 里偶数的个数。\ncount = 0\nfor x in nums:\n    ___\n        count += 1\n(填 ___ 那行)",accept:["if x%2==0:","ifx%2==0:"],show:"if x % 2 == 0:",ex:"偶数就是能被2整除，余数为0。这是'计数模式'。"}]},
+  ]},
+  { n: 9, title: "Dictionaries and Sets", zh: "字典与集合", topics: [
+    { id:"9a", en:"Dictionaries", zh:"字典", pr:3, pts:1,
+      cn:"字典存 键:值 对，用键取值 d[key]。.get(key, 默认值) 在键不存在时返回默认值而不报错。直接 d[不存在的键] 取值会 KeyError。",
+      en2:"Dicts store key:value. d[key] looks up; .get(key, default) avoids KeyError.",
+      eg:['ages = {"Sam": 20}','ages["Sam"]       # 20','ages.get("X", 0)  # 0','ages["Kim"] = 25  # 新增'],
+      quiz:[{t:"mc",q:"d = {'a':1}，d['b'] 和 d.get('b', 0) 分别？",opts:["都是 0","都报错","KeyError 和 0","0 和 KeyError"],ans:2,ex:"d['b'] 键不存在 → KeyError；.get('b',0) 返回默认 0。"}]},
+    { id:"9b", en:"Counting with Dictionaries", zh:"用字典计数", pr:3, pts:3,
+      cn:"经典计数模式：d[item] = d.get(item, 0) + 1。或先用 {k:0 for k in keys} 把每个键初始化为0。2023 Q4、2025 Q33(most_common_letter) 全靠它！",
+      en2:"Counting pattern: d[item] = d.get(item, 0) + 1. Core of 2023 Q4 and 2025 Q33.",
+      eg:['counts = {}','for ch in "banana":','    counts[ch] = counts.get(ch, 0) + 1','# {\'b\':1, \'a\':3, \'n\':2}'],
+      quiz:[{t:"mc",q:"为什么用 counts.get(ch,0)+1 而不是 counts[ch]+1？",opts:["更快","首次遇到该键时它还不在字典里，直接取会 KeyError","没区别","为了好看"],ans:1,ex:"第一次遇到某字符它还没在字典里，counts[ch] 会 KeyError；.get 返回 0 安全。正是真题 Q4(a) 的修正。"}]},
+    { id:"9c", en:"Sets", zh:"集合", pr:3, pts:1,
+      cn:"集合 {} 里元素唯一、无序。常用来去重，以及求交集 &、并集 |、差集 -。判断'是否全相同'可用 len(set(x))==1。",
+      en2:"Sets {} hold unique unordered items. & union | difference -.",
+      eg:['{1, 2, 2, 3}          # {1, 2, 3}','set("apples")-set("peas")  # {\'l\'}','len(set(vals)) == 1   # 是否全相同'],
+      quiz:[
+        {t:"in",q:'set("apples") - set("peas") = ?  (真题 Q1i)',accept:["{'l'}","{l}"],show:"{'l'}",ex:"apples 的字母 {a,p,l,e,s} 减去 peas 的 {p,e,a,s}，只剩 'l'。"},
+        {t:"in",q:"len({1, 2, 2, 3, 3}) = ?",accept:["3"],show:"3",ex:"集合自动去重，只剩 1,2,3。"},
+      ]},
+  ]},
+  { n: 10, title: "Readability", zh: "可读性", topics: [
+    { id:"10a", en:"Commenting", zh:"注释", pr:1, pts:2,
+      cn:"好注释解释'为什么这么做'，而不是复述代码字面。避免无意义注释如 # 加一 写在 x+=1 旁边。",
+      en2:"Good comments explain WHY, not restate the code.", eg:[],
+      quiz:[{t:"mc",q:"哪种注释更好？",opts:["# 把 x 加 1","# 计数器前进到下一个学生","两个一样","都不要注释"],ans:1,ex:"解释意图(为什么)比复述操作(加1)更有用。"}]},
+    { id:"10b", en:"Naming", zh:"命名", pr:1, pts:3,
+      cn:"变量名用有意义的小写下划线 snake_case，如 total_score、num_students。避免 x、temp、a1 这类看不懂的名字。",
+      en2:"Use meaningful snake_case names like total_score.", eg:[],
+      quiz:[{t:"mc",q:"哪个变量名最好？",opts:["x","t","total_score","TotalScore"],ans:2,ex:"Python 习惯小写下划线且名字有意义。"}]},
+    { id:"10c", en:"PEP 8", zh:"PEP 8 规范", pr:1, pts:0,
+      cn:"PEP 8 是 Python 官方风格指南：4 空格缩进、运算符两边加空格、逗号后加空格、每行别太长。",
+      en2:"PEP 8 style: 4-space indent, spaces around operators, short lines.", eg:[],
+      quiz:[{t:"mc",q:"PEP 8 推荐的缩进是？",opts:["1 个 Tab","2 空格","4 空格","8 空格"],ans:2,ex:"标准是 4 个空格。"}]},
+  ]},
+  { n: 11, title: "Mutability and Advanced Sequences", zh: "可变性与高级序列", topics: [
+    { id:"11a", en:"Mutability", zh:"可变性", pr:3, pts:2,
+      cn:"列表可变(能原地改)，字符串/元组不可变(改不了)。⚠ b = a 让两个名字指向同一个列表，改 b 会影响 a！要真副本用 b = a[:]。真题 Q5 全靠'原地改 board'。",
+      en2:"Lists mutable; strings/tuples not. b=a shares the list; a[:] copies it.",
+      eg:['a = [1, 2, 3]','b = a','b.append(4)','print(a)   # [1,2,3,4]  a 也变了!','c = a[:]   # 切片才是真副本'],
+      quiz:[{t:"mc",q:"为什么 b=a 后改 b 影响 a，而 c=a[:] 不会？",opts:["a[:] 更快","b=a 让两名字指同一列表；a[:] 创建了新副本","它们一样","因为 c 是字符串"],ans:1,ex:"b=a 共享同一个列表对象；a[:] 切片复制出独立的新列表。"}]},
+    { id:"11b", en:"Advanced Lists", zh:"高级列表", pr:3, pts:3,
+      cn:"列表方法：.append() 末尾加、.insert()、.pop() 取出并删、.remove()、.sort() 原地排序、.reverse()。注意 .sort() 改原列表(返回 None)，sorted() 返回新列表不改原的。真题 Q5c 用 sort+pop(0)。",
+      en2:".sort() sorts in place (returns None); sorted() returns a new list.",
+      eg:['nums = [3, 1, 2]','nums.sort()      # [1,2,3] 原地','sorted([3,1,2])  # [1,2,3] 新列表','nums.pop(0)      # 取出并删第一个'],
+      quiz:[{t:"mc",q:"x = [3,1,2]; y = x.sort()  之后 y 是？",opts:["[1,2,3]","[3,1,2]","None","报错"],ans:2,ex:".sort() 原地排序，返回 None！排好的在 x 里，y 是 None。想要返回值用 sorted()。"}]},
+    { id:"11c", en:"Sequence problems", zh:"序列综合题", pr:2, pts:3,
+      cn:"综合运用切片、循环、列表方法解题。多练'遍历旧的、构造新的列表'这种模式。",
+      en2:"Combine slicing, loops, list methods to build new lists.", eg:[], quiz:[]},
+  ]},
+  { n: 12, title: "Advanced Functions", zh: "高级函数", topics: [
+    { id:"12a", en:"`None`", zh:"None 空值", pr:3, pts:1,
+      cn:"None 表示'什么都没有'。没写 return 的函数返回 None。判断是不是 None 用 is None。⚠'找不到就返回 None' 是高频要求：2023 Q4、2025 Q28-30(match_prefix 没匹配应返回 None 却返回 []) 都在考它。",
+      en2:"None means 'nothing'. No return → None. 'Return None when not found' keeps appearing (2023 Q4, 2025 Q28-30).",
+      eg:['def f():','    pass','print(f())   # None'],
+      quiz:[{t:"mc",q:"一个函数体里没有 return，调用它得到什么？",opts:["0","''","None","报错"],ans:2,ex:"没有 return 默认返回 None。"}]},
+    { id:"12b", en:"Multi-return with Tuples", zh:"多返回值(元组)", pr:2, pts:1,
+      cn:"return a, b 其实返回一个元组，可以一次接收多个值。",
+      en2:"return a, b returns a tuple; unpack into multiple variables.",
+      eg:['def min_max(nums):','    return min(nums), max(nums)','lo, hi = min_max([3,1,7])  # 1, 7'],
+      quiz:[{t:"in",q:"lo, hi = min_max([3,1,7]) 后 hi 是？(用上面的函数)",accept:["7"],show:"7",ex:"返回 (min, max) = (1, 7)，hi 接到 7。"}]},
+    { id:"12c", en:"The subtleties of return", zh:"return 的细节", pr:3, pts:2,
+      cn:"return 会立刻结束函数，后面的代码不再执行；在循环里 return 会直接跳出整个函数。真题里大量'找到就 return'。",
+      en2:"return ends the function immediately — code after it (and the loop) won't run.",
+      eg:['def first_even(nums):','    for x in nums:','        if x % 2 == 0:','            return x   # 立刻返回','    return None'],
+      quiz:[{t:"in",q:"打印什么？\ndef f(x):\n    if x > 0:\n        return 'pos'\n    print('done')\nprint(f(5))",accept:["pos"],show:"pos",ex:"x>0 时 return 'pos' 立即结束，'done' 不打印；外层 print 显示返回值 pos。"}]},
+    { id:"12d", en:"Global and Local Namespaces", zh:"全局/局部命名空间", pr:1, pts:0,
+      cn:"函数内部定义的变量是局部的，函数外看不到。函数能读全局变量，但默认不能给全局变量重新赋值。",
+      en2:"Variables inside a function are local; can read globals but not rebind them.", eg:[], quiz:[]},
+    { id:"12e", en:"Calling by Object", zh:"按对象传参", pr:2, pts:0,
+      cn:"把可变对象(列表)传进函数，函数内修改会影响外面的原对象；传不可变(数字/字符串)则不影响。真题 Q5 的函数直接改 board，不用 return 就是这个道理。",
+      en2:"Mutable args can be changed inside and affect the caller — key to Q5.",
+      eg:['def add_zero(lst):','    lst.append(0)   # 影响外面的列表'], quiz:[]},
+    { id:"12f", en:"Sort keys and lambda", zh:"排序键与 lambda", pr:2, pts:1,
+      cn:"sorted(数据, key=函数) 用自定义依据排序。lambda 是一行小函数，常拿来当 key。",
+      en2:"sorted(data, key=fn) customises order; lambda is a one-line function.",
+      eg:['sorted(["bbb","a","cc"], key=len)  # [\'a\',\'cc\',\'bbb\']','any(x > 5 for x in nums)   # 有没有大于5的','all(x > 0 for x in nums)   # 是不是全大于0','# 技巧:按"数量降序+原序"排索引 → 排 (-count, i) 的元组'],
+      quiz:[
+        {t:"mc",q:'sorted(["bbb","a","cc"], key=len) 结果？',opts:["['a','cc','bbb']","['bbb','cc','a']","['a','bbb','cc']","报错"],ans:0,ex:"按长度从小到大。"},
+        {t:"mc",q:"any(a==b for a,b in zip(t1,t2)) 在做什么？(真题 2024 Q5a)",opts:["全部相等才True","至少有一个位置相等就True","求和","排序"],ans:1,ex:"any 只要有一个为真就 True。Q5a '至少一个属性相同' 就这么写。"},
+      ]},
+  ]},
+  { n: 13, title: "Libraries, Nested Loops and 2D Data", zh: "库 / 嵌套循环 / 二维数据", topics: [
+    { id:"13a", en:"Libraries", zh:"库 import", pr:1, pts:1,
+      cn:"import 引入库，如 math（math.sqrt、math.pi）、random。⚠ 但考试明确说不可 import 其他库，只能用内置函数！",
+      en2:"import brings in libraries (math, random). NOTE: exam forbids importing.",
+      eg:['import math','math.sqrt(16)   # 4.0','math.floor(3.7) # 3'],
+      quiz:[{t:"mc",q:"COMP10001 期末考试里能不能 import 库？",opts:["能，随便用","不能，只能用内置函数","只能 import math","只能 import csv"],ans:1,ex:"考试说明：可用内置函数，但不可 import 任何其他库。"}]},
+    { id:"13b", en:"Default Dictionaries", zh:"默认字典", pr:1, pts:1,
+      cn:"defaultdict 自动给不存在的键一个默认值，简化计数。但考试不让 import collections，所以更要会手写 .get(k,0)+1。",
+      en2:"defaultdict auto-creates defaults — but exam forbids importing it.",
+      eg:['from collections import defaultdict','d = defaultdict(int)','d["a"] += 1   # 不用先初始化'], quiz:[]},
+    { id:"13c", en:"Nested Loops", zh:"嵌套循环", pr:3, pts:2,
+      cn:"循环里套循环：外层每走一次，内层完整跑一遍。遍历二维数据(行×列)全靠它。2023 Q5、2025 Q32-34 三道写函数大题全是嵌套循环。",
+      en2:"Loop inside a loop: inner runs fully for each outer step. Core of 2023 Q5 and 2025 Q32-34.",
+      eg:['for i in range(2):','    for j in range(2):','        print(i, j)','# 0 0 / 0 1 / 1 0 / 1 1'],
+      quiz:[{t:"in",q:"打印多少行？\nfor i in range(3):\n    for j in range(2):\n        print(i, j)",accept:["6"],show:"6 行",ex:"外层 3 次 × 内层每次 2 行 = 6 行。"}]},
+    { id:"13d", en:"2D Data (list of lists)", zh:"二维数据", pr:3, pts:1,
+      cn:"列表里套列表 = 表格/网格。grid[行][列] 访问元素。改某格直接 grid[r][c] = 新值（利用可变性）。2023 Q5 和 2025 Part 6 的 Textoggle board 都是它。邻居枚举套路：moves=[(0,1),(0,-1),(1,0),(-1,0)]，新坐标要先判越界 0<=r<len(board)。",
+      en2:"List of lists = grid. grid[row][col] accesses/modifies a cell. Neighbour pattern: moves list + bounds check.",
+      eg:['board = [["B","G"], ["G","Y"]]','board[0][1]   # \'G\'','board[1][0] = "Z"   # 改这一格','# 上下左右邻居:','# for dr, dc in [(0,1),(0,-1),(1,0),(-1,0)]:','#     nr, nc = r+dr, c+dc','#     if 0 <= nr < rows and 0 <= nc < cols: ...'],
+      quiz:[{t:"in",q:"补全：把 board(list of lists) 第 row 行全换成 'Z' (真题 Q5a)\ndef row_destroyer(board, row):\n    ___",accept:["board[row]=['Z']*len(board[row])"],show:"board[row] = ['Z'] * len(board[row])",ex:"造一个全是 'Z'、长度和原行一样的新列表，赋回去。原地改 board。",hint:"用 ['Z'] * 长度"}]},
+  ]},
+  { n: 14, title: "List Comprehensions and Iterators", zh: "列表推导与迭代器", topics: [
+    { id:"14a", en:"List Comprehensions", zh:"列表推导式", pr:3, pts:1,
+      cn:"[表达式 for 变量 in 序列 if 条件] —— 一行生成列表。可选的 if 用来筛选。机考爱考'把循环改写成推导式'。",
+      en2:"[expr for x in seq if cond] builds a list in one line.",
+      eg:['[x**2 for x in range(5)]         # [0,1,4,9,16]','[x for x in range(6) if x%2==0]  # [0,2,4]'],
+      quiz:[
+        {t:"in",q:"[x for x in range(6) if x % 2 == 0] = ?",accept:["[0,2,4]"],show:"[0, 2, 4]",ex:"只保留偶数 0,2,4。"},
+        {t:"in",q:"把这个循环写成一行推导式：\nresult = []\nfor n in nums:\n    result.append(n * 2)",accept:["[n*2forninnums]"],show:"[n * 2 for n in nums]",ex:"表达式 n*2，遍历 nums。"},
+      ]},
+    { id:"14b", en:"Iterators (enumerate/zip)", zh:"迭代器", pr:3, pts:0,
+      cn:"enumerate(seq) 同时给出(索引, 值)；zip(a, b) 把两个序列配对。真题 Q2e 就用 enumerate。",
+      en2:"enumerate gives (index, value); zip pairs sequences.",
+      eg:['for i, ch in enumerate("ab"):','    print(i, ch)   # 0 a / 1 b','for a, b in zip([1,2],[3,4]):','    print(a, b)    # 1 3 / 2 4'],
+      quiz:[
+        {t:"in",q:"用一行：给 nums 第1个+1、第2个+2…(真题 2023 Q2e)\nnums = [___]",accept:["x+i+1for(i,x)inenumerate(nums)","x+i+1fori,xinenumerate(nums)"],show:"[x + i + 1 for (i, x) in enumerate(nums)]",ex:"enumerate 给 (索引, 值)，索引从0开始所以加 i+1。",hint:"用 enumerate(nums)"},
+        {t:"in",q:"用一行：nums3 = nums1 和 nums2 对应位置相乘 (真题 2024 Q2d)\nnums3 = [___]",accept:["x*yfor(x,y)inzip(nums1,nums2)","x*yforx,yinzip(nums1,nums2)"],show:"[x * y for (x, y) in zip(nums1, nums2)]",ex:"zip 把两个列表对应位置配成对，再相乘。zip 是真题高频！",hint:"用 zip(nums1, nums2)"},
+      ]},
+    { id:"14c", en:"Itertools", zh:"itertools", pr:1, pts:1,
+      cn:"itertools 提供 combinations、permutations、product 等生成组合排列。考试不让 import，了解即可。",
+      en2:"itertools: combinations/permutations/product. Exam forbids import.", eg:[], quiz:[]},
+  ]},
+  { n: 15, title: "File IO and CSV Files", zh: "文件与 CSV", topics: [
+    { id:"15a", en:"Files", zh:"文件读写", pr:2, pts:2,
+      cn:"with open('文件') as f: 自动关闭。读：for line in f（每行末尾有换行符，记得 .strip()）。写：open(..., 'w')。注：2023 真题没考文件，但别年考过。",
+      en2:"with open(...) auto-closes. Read line by line and .strip(); 'w' to write.",
+      eg:["with open('data.txt') as f:","    for line in f:","        line = line.strip()"],
+      quiz:[{t:"mc",q:"读文件每行后为什么常加 .strip()？",opts:["加快速度","去掉行尾换行符和首尾空白","把字母变大写","转成数字"],ans:1,ex:"每行末尾带 '\\n'，.strip() 去掉它，免得影响比较和拼接。"}]},
+    { id:"15b", en:"CSV Files", zh:"CSV 文件", pr:2, pts:3,
+      cn:"CSV 每行是逗号分隔的字段。正规做法用 csv 库，但考试禁止 import，所以要会手动 line.strip().split(',')。",
+      en2:"CSV = comma-separated fields. Exam forbids csv import — use .split(',').",
+      eg:["for line in f:","    fields = line.strip().split(',')","    name, score = fields[0], int(fields[1])"],
+      quiz:[{t:"in",q:'"Sam,90,A".split(",") = ?',accept:["['Sam','90','A']"],show:"['Sam', '90', 'A']",ex:"按逗号拆成字段列表（注意 '90' 还是字符串，要算需 int()）。"}]},
+  ]},
+  { n: 16, title: "Exception Handling", zh: "异常处理", topics: [
+    { id:"16a", en:"Why Use Exceptions", zh:"为什么用异常", pr:2, pts:0,
+      cn:"异常让程序遇错不直接崩溃，而是优雅处理。要认得常见错误：KeyError(字典缺键)、ValueError(转换/取值失败)、IndexError(索引越界)、TypeError(类型不对)。真题 Q4 就考认错误。",
+      en2:"Know error types: KeyError, ValueError, IndexError, TypeError. Exam Q4 tests this.",
+      eg:['int("abc")   # ValueError','{}["x"]      # KeyError','[1,2][5]     # IndexError'],
+      quiz:[{t:"mc",q:"int('hello') 会抛出什么错误？",opts:["KeyError","ValueError","IndexError","NameError"],ans:1,ex:"'hello' 没法转成整数 → ValueError。"}]},
+    { id:"16b", en:"Exception Handling (try/except)", zh:"try / except", pr:2, pts:3,
+      cn:"try: 放可能出错的代码；except 错误类型: 出错时执行的处理。常用于用户输入了非数字等情况。",
+      en2:"try the risky code; except CatchType: handle it.",
+      eg:['try:','    x = int(input())','except ValueError:','    print("请输入数字")'],
+      quiz:[{t:"in",q:"打印什么？\ntry:\n    x = int('abc')\nexcept ValueError:\n    print('bad')",accept:["bad"],show:"bad",ex:"int('abc') 抛 ValueError，被 except 捕获，打印 bad。"}]},
+  ]},
+  { n: 17, title: "Recursion", zh: "递归", topics: [
+    { id:"17a", en:"Introduction to Recursion", zh:"递归简介", pr:2, pts:0,
+      cn:"递归 = 函数调用它自己。虽然这小节标了 NOT FOR MARKS，但 2023 Q5d 是 8 分递归题、2025 练习卷 Q36 是 4 分递归追踪，务必懂！",
+      en2:"Recursion = a function calling itself. Marked not-for-marks but 2023 Q5d and 2025 Q36 both use it!",
+      eg:['def countdown(n):','    if n == 0:','        return','    print(n)','    countdown(n - 1)'], quiz:[]},
+    { id:"17b", en:"Recursion (the marked part)", zh:"递归练习", pr:3, pts:4,
+      cn:"递归两要素：①基准情形(base case)——停止条件，先写！②递归情形——调用自己但规模变小。少了基准情形会无限递归直到崩溃。2023 Q5d 是二维'洪水填充'；2025 Q36 是手动追踪递归。追踪技巧：从小往大算，先算 f(0)、f(1)，再拼 f(2)、f(3)…",
+      en2:"Recursion = base case (stop) + recursive case (smaller input). To trace by hand, compute small cases first then build up.",
+      eg:['def factorial(n):','    if n <= 1:        # 基准情形','        return 1','    return n * factorial(n-1)  # 递归'],
+      quiz:[
+        {t:"mc",q:"递归函数必须有什么，否则会崩溃？",opts:["return 值","基准情形(停止条件)","循环","print"],ans:1,ex:"没有基准情形会无限递归 → RecursionError。"},
+        {t:"in",q:"factorial(4) = ?  (用上面的函数)",accept:["24"],show:"24",ex:"4×3×2×1 = 24。"},
+        {t:"in",q:"my_func(4) = ?  (2025 练习卷 Q36)\ndef my_func(a):\n    if a == 0:\n        return '0'\n    if a == 1:\n        return '1'\n    return my_func(a-1) + my_func(a % 2)",accept:["'1010'","1010"],show:"'1010'  (str)",ex:"从小算起：f(2)=f(1)+f(0)='10'；f(3)=f(2)+f(1)='101'；f(4)=f(3)+f(0)='1010'。其实就是 4 的二进制！注意返回的是字符串拼接。"},
+      ]},
+    { id:"17c", en:"Summary", zh:"总结", pr:0, pts:0, cn:"本单元总结，无新内容。", en2:"Unit summary.", eg:[], quiz:[]},
+  ]},
+  { n: 19, title: "理论概念 (Part 7 · 已确认必考)", zh: "讲座理论题", topics: [
+    { id:"th0", en:"✅ Confirmed examinable", zh:"已确认要考", pr:3, pts:0,
+      cn:"✅ 实锤了：2025 练习卷 Part 7 就是 11 分理论简答（Q35 AI 招聘偏见 4分、Q36 递归追踪 4分、Q37 Monte Carlo 3分），2024 期末也考过 11 分（伦理/编码/memoisation）。所以理论题按必考准备，下面每个都过一遍，别白丢这 11 分。",
+      en2:"Confirmed: the 2025 practice paper has an 11-mark theory part (AI bias / recursion trace / Monte Carlo). 2024 tested ethics, encoding, memoisation. Treat as guaranteed marks.",
+      eg:[], quiz:[]},
+    { id:"th1", en:"Text encoding (ASCII/Unicode)", zh:"文本编码", pr:2, pts:0,
+      cn:"单字节编码(如 ASCII)的两大局限：① 无法表示字符很多的语言(中文/日文/韩文)；② 无法在一个文档里混多种语言(如希腊字母+西里尔字母)。Unicode/UTF-8 就是为解决这个。",
+      en2:"Single-byte encodings can't represent large char sets (Chinese etc.) and can't mix multiple languages. Unicode/UTF-8 solves this.",
+      eg:[], quiz:[{t:"mc",q:"单字节编码(ASCII)的主要局限是？",opts:["太慢","无法表示大字符集语言、无法混合多语言","占内存大","不能存数字"],ans:1,ex:"一个字节最多256个符号，装不下中文等，也没法一个文档混多语言。"}]},
+    { id:"th2", en:"Memoisation", zh:"记忆化", pr:2, pts:0,
+      cn:"memoisation：把'昂贵的函数调用'的结果存起来，下次同样输入直接取用，避免重复计算，提升效率。常配合递归用。",
+      en2:"Memoisation: store results of expensive calls to reuse on the same input, improving efficiency.",
+      eg:[], quiz:[{t:"mc",q:"memoisation 为什么能提速？",opts:["用了更快的CPU","存下结果避免重复计算","减少代码行数","用了多线程"],ans:1,ex:"相同输入只算一次，之后查表直接拿，省掉重复计算。"}]},
+    { id:"th3", en:"Data ethics", zh:"数据伦理", pr:2, pts:0,
+      cn:"收集数据时的伦理问题（任答其二并解释）：dual use(双重用途/被滥用)、ethical data use(知情同意/隐私)、bias and fairness(数据偏见与公平)。",
+      en2:"Data-collection ethics: dual use, consent/privacy, bias and fairness.",
+      eg:[], quiz:[]},
+    { id:"th4", en:"AI / data bias", zh:"AI 与数据偏见", pr:3, pts:0,
+      cn:"'用算法所以无偏见、完全公平'是错的：AI 从历史数据学习，历史数据包含人类过去决策的偏见，模型会复制甚至放大它。经典例子：用'过去成功员工'数据训练的招聘 AI，因为历史录用以男性为主，会系统性压低女性求职者的简历评分（亚马逊真实案例）。答题模板：①否定该说法 ②指出偏见来自训练数据 ③举本领域的具体例子。2025 练习卷 Q35 (4分) 原题。",
+      en2:"Models trained on historical data inherit human bias (Amazon's hiring AI penalised women's resumes). 'It's an algorithm' ≠ 'it's fair'. Template: deny claim → bias lives in training data → domain-specific example.",
+      eg:[], quiz:[{t:"mc",q:"为什么'AI 招聘系统用算法所以完全公平'不成立？",opts:["算法跑得太慢","训练数据来自带偏见的历史决策，模型会学到并放大偏见","AI 不会读简历","因为没联网"],ans:1,ex:"偏见藏在数据里，与'是否由人操作'无关。要会举例：历史录用偏男性 → 系统压低女性简历评分。"}]},
+    { id:"th5", en:"Monte Carlo Simulation", zh:"蒙特卡洛模拟", pr:3, pts:0,
+      cn:"用大量随机试验来近似求解：随机模拟 N 次 → 统计结果比例/平均值。适合的问题特征：① 结果受随机性支配 ② 精确解析计算太复杂或不可行。例子：估算德州扑克某手牌的胜率（对手手牌和公共牌组合数巨大，没法穷举公式，就随机发牌模拟几万局，统计获胜比例≈胜率）。模拟次数越多越准。其他例子：估算 π、排队等待时间。2025 练习卷 Q37 (3分) 原题。",
+      en2:"Run many random trials and aggregate results. Suits problems dominated by randomness where exact analysis is infeasible (poker win rates, estimating pi). More trials = more accurate.",
+      eg:[], quiz:[{t:"mc",q:"哪类问题最适合 Monte Carlo 模拟？",opts:["有简单公式能直接算的","受随机性影响大、精确解析计算不可行的","只需要排序的","读 CSV 文件的"],ans:1,ex:"核心两条：随机性 + 精确计算不可行 → 用大量随机试验近似。答题要说清'什么问题、为什么适合、怎么模拟'三段。"}]},
+  ]},
+];
+
+// ---- 真题 ----
+// part 字段: label, en(英文题干·考试原文措辞), q(中文翻译·可隐藏), a(参考答案)
+// en 为空的小题(如 Q1)题干本身就是代码，无需翻译
+const EXAM2023 = {
+  title: "COMP10001 Final Exam · Semester 1 2023",
+  time: "2 hours · 100 marks · closed book · 不可 import 其他库",
+  questions: [
+    { id:"Q1", title:"Question 1 · Predict value + type", marks:20, desc:"For each expression, write the value AND its type, or the error that arises. (每题2分，值和类型都要写对；不合法写 Error)", parts:[
+      {label:"(a)",q:"2 + 3 * 4 // 5",a:"4  (int) — 3*4=12, 12//5=2, 2+2=4"},
+      {label:"(b)",q:"4 - 12 % 5 * 3",a:"-2  (int) — 12%5=2, 2*3=6, 4-6=-2"},
+      {label:"(c)",q:"[1, 3, 4] * 3",a:"[1, 3, 4, 1, 3, 4, 1, 3, 4]  (list)"},
+      {label:"(d)",q:'"a" + "fine" + "day"',a:"'afineday'  (str)"},
+      {label:"(e)",q:'"sunshine"[2:5]',a:"'nsh'  (str)"},
+      {label:"(f)",q:"(1, 2, 5, 4, 8, 7)[2:][1]",a:"4  (int) — [2:]=(5,4,8,7), [1]=4"},
+      {label:"(g)",q:'sorted("raining")',a:"['a','g','i','i','n','n','r']  (list)"},
+      {label:"(h)",q:"[x/2 for x in range(1,5)]",a:"[0.5, 1.0, 1.5, 2.0]  (list of float)"},
+      {label:"(i)",q:'set("apples") - set("peas")',a:"{'l'}  (set)"},
+      {label:"(j)",q:"(False,) * (True + True)",a:"(False, False)  (tuple)"},
+    ]},
+    { id:"Q2", title:"Question 2 · Single assignment statements", marks:20, desc:"Write a SINGLE assignment statement for each. (每题4分，必须一条赋值语句)", parts:[
+      {label:"(a)",en:"`vals` is a list. Set `even_size` to True if `vals` contains an even number of elements, and False otherwise.",q:"vals 元素个数为偶数→ even_size=True 否则 False",a:"even_size = len(vals) % 2 == 0"},
+      {label:"(b)",en:"`vals` is a non-empty list of numbers. Set `all_equal` to True if all values in `vals` are identical, and False otherwise.",q:"vals 里所有数都相同→ all_equal=True 否则 False",a:"all_equal = len(set(vals)) == 1   # 或 min(vals)==max(vals)"},
+      {label:"(c)",en:"Assign to `list_of_tup` a list containing `n` tuples, where each tuple contains `n` zeros.",q:"造含 n 个元组的列表，每个元组含 n 个 0",a:"list_of_tup = [(0,) * n] * n"},
+      {label:"(d)",en:"Assign to `n_digits` the number of digit characters in the string `text`.",q:"把 text 中数字字符个数赋给 n_digits",a:"n_digits = sum(1 for char in text if char.isdigit())"},
+      {label:"(e)",en:"Assign to `nums` a new list where 1 is added to the 1st element of `nums`, 2 to the 2nd, 3 to the 3rd, and so on.",q:"新 nums：第1个+1、第2个+2、第3个+3…",a:"nums = [x + i + 1 for (i, x) in enumerate(nums)]"},
+    ]},
+    { id:"Q3", title:"Question 3 · Fill in the missing lines", marks:15, desc:"formatter() re-wraps text into lines of at most linelen characters. Five lines are covered up; write each. (每空3分，先读懂函数在干嘛)",
+      code:'def formatter(lines, linelen=DEF_LINE_LEN):\n    XXXX                              # 02\n    for line in lines:                # 03\n        XXXX                          # 04\n        all_words += words            # 05\n    out_lines = []                    # 06\n    out_line = ""                     # 07\n    XXXX                              # 08\n        XXXX                          # 09\n            out_lines.append(out_line) # 10\n            out_line = ""             # 11\n        if len(out_line) > 0:         # 12\n            out_line += " "           # 13\n        out_line += word              # 14\n    XXXX                              # 15\n        out_lines.append(out_line)    # 16\n    return out_lines                  # 17',
+      parts:[
+      {label:"02",en:"What has been covered up at line 02? (initialise the word collection)",q:"初始化单词列表",a:"all_words = []"},
+      {label:"04",en:"What has been covered up at line 04? (split the line into words)",q:"把这一行拆成单词",a:"words = line.split()"},
+      {label:"08",en:"What has been covered up at line 08? (loop over all words)",q:"遍历所有单词",a:"for word in all_words:"},
+      {label:"09",en:"What has been covered up at line 09? (does the word still fit on the current line?)",q:"判断当前行放不放得下这个词",a:'if out_line != "" and len(out_line) + 1 + len(word) > linelen:'},
+      {label:"15",en:"What has been covered up at line 15? (final check before appending the last line)",q:"收尾：最后一行非空才加入",a:"if len(out_line) > 0:"},
+    ]},
+    { id:"Q4", title:"Question 4 · Debugging (trace → error → fix)", marks:15, desc:"most_freq_vowel() should return the most frequent vowel in text (case-insensitive, ties broken by order in vowels, None if no vowels) — but it has several bugs. (改错四步：追踪→应为→修正→自找bug)",
+      code:'def most_freq_vowel(text):              # 01\n    vowels = "eeiou"                    # 02\n    counts = {}                         # 03\n    for char in text:                   # 04\n        if char in vowels:              # 05\n            counts[char] += 1           # 06\n    if len(counts) != 0:                # 07\n        return None                     # 08\n    max_count = max(counts.values())    # 09\n    for vowel in vowels:                # 10\n        if counts[vowel] > 0 and counts[vowel] == max_count:  # 11\n            return vowel                # 12\n    return None                         # 13',
+      parts:[
+      {label:"(a)",en:"Trace most_freq_vowel(\"hello\"). What error arises? What should it return? Give a minimal fix (one replacement line).",q:'追踪 most_freq_vowel("hello")：报什么错？应返回？最小修正？',a:"第6行 KeyError(键还不存在)。应返回 'e'。\n修正 Line03: counts = {c: 0 for c in vowels}"},
+      {label:"(b)",en:"Trace most_freq_vowel(\"fly\"). What error arises? What should it return? Give a minimal fix.",q:'追踪 most_freq_vowel("fly")：报什么错？应返回？修正？',a:"第9行 max() 对空字典 → ValueError。应返回 None。\n修正 Line07: != 改成 ==  (判断反了)"},
+      {label:"(c)",en:"Find another error: write a function call that exposes it, then give a minimal fix.",q:"再找一个错误 + 暴露它的调用 + 修正",a:'most_freq_vowel("HELLO") 应返回 \'e\' 实际 None。\n修正 Line04: for char in text.lower():'},
+      {label:"(d)",en:"Describe the final error and give a minimal fix.",q:"最后一个错误，描述并修正",a:"第1行 vowels 漏了 'a'(还多了个 e)。\n修正: vowels = \"aeiou\""},
+    ]},
+    { id:"Q5", title:"Question 5 · Write functions (2D board)", marks:30, desc:"board is a list of lists; 'A'–'Y' are pieces, 'Z' is empty. Mutate board in place — no return needed. (大题：原地改二维 board)",
+      parts:[
+      {label:"(a) 6分",en:"Write row_destroyer(board, row): set every square in row `row` to 'Z'.",q:"第 row 行全变 'Z'",a:"def row_destroyer(board, row):\n    board[row] = ['Z'] * len(board[row])"},
+      {label:"(b) 8分",en:"Write piece_destroyer(board, piece): replace every occurrence of `piece` on the board with 'Z'.",q:"全盘所有 piece 变 'Z'",a:"def piece_destroyer(board, piece):\n    for r in range(len(board)):\n        for c in range(len(board[r])):\n            if board[r][c] == piece:\n                board[r][c] = 'Z'"},
+      {label:"(c) 8分",en:"Write put_in_order(board): sort all pieces alphabetically and refill the board from the top-left, row by row.",q:"所有棋子按字母排序后从左上填回",a:"def put_in_order(board):\n    pieces = []\n    for row in board:\n        pieces = pieces + row\n    pieces.sort()\n    for r in range(len(board)):\n        for c in range(len(board[r])):\n            board[r][c] = pieces.pop(0)"},
+      {label:"(d) 8分",en:"Write connected_destroyer(board, row, col): set that square, and all squares of the same piece connected to it horizontally/vertically, to 'Z' (use recursion).",q:"该格及四周相连同色全变 'Z'(递归)",a:"def connected_destroyer(board, row, col):\n    piece = board[row][col]\n    board[row][col] = 'Z'\n    if row+1 < len(board) and board[row+1][col] == piece:\n        connected_destroyer(board, row+1, col)\n    if row-1 >= 0 and board[row-1][col] == piece:\n        connected_destroyer(board, row-1, col)\n    if col+1 < len(board[row]) and board[row][col+1] == piece:\n        connected_destroyer(board, row, col+1)\n    if col-1 >= 0 and board[row][col-1] == piece:\n        connected_destroyer(board, row, col-1)\n# 先改自己，再对上下左右：没越界 且 同色 → 递归"},
+    ]},
+  ],
+};
+
+const EXAM2024 = {
+  title: "COMP10001 Final Exam · Semester 1 2024",
+  time: "2 hours · 100 marks · closed book · 不可 import 其他库",
+  questions: [
+    { id:"Q1", title:"Question 1 · Predict value + type", marks:18, desc:"For each expression, write the value AND its type, or the error that arises. (每题2分)", parts:[
+      {label:"(a)",q:"1 * 2 + 3 // 4",a:"2  (int) — 1*2=2, 3//4=0, 2+0=2"},
+      {label:"(b)",q:"[1,2,3] * 2",a:"[1, 2, 3, 1, 2, 3]  (list)"},
+      {label:"(c)",q:"'3' + '4' + '5'",a:"'345'  (str)"},
+      {label:"(d)",q:"'melbourne'[3:]",a:"'bourne'  (str)"},
+      {label:"(e)",q:"'+'.join(['a', 'b', 'c'])",a:"'a+b+c'  (str) — join 用分隔符连接"},
+      {label:"(f)",q:"set('sydney') - set('perth')",a:"{'s', 'y', 'd', 'n'}  (set) — 去掉 perth 里也有的 e"},
+      {label:"(g)",q:"hex(16) + hex(5)",a:"'0x100x5'  (str) — '0x10'+'0x5'"},
+      {label:"(h)",q:"[x/2 for x in range(1,5)]",a:"[0.5, 1.0, 1.5, 2.0]  (list of float)  ← 和2023一模一样!"},
+      {label:"(i)",q:"'fish' and 'chips'",a:"'chips'  (str) — and 返回操作数本身，不是 True/False"},
+    ]},
+    { id:"Q2", title:"Question 2 · Single assignment statements", marks:16, desc:"Write a SINGLE assignment statement for each; multiple statements score 0. (每题4分)", parts:[
+      {label:"(a)",en:"`text` is a string. Assign to `new_text` a copy of `text` with one '*' added at each end.",q:"new_text = 在 text 首尾各加一个 '*'",a:"new_text = '*' + text + '*'"},
+      {label:"(b)",en:"`nums1` and `nums2` are lists of integers. Assign to `num_common` the number of distinct integers that appear in `nums1` or `nums2` (or both).",q:"num_common = nums1 或 nums2 中出现的不同整数个数",a:"num_common = len(set(nums1) | set(nums2))   # | 是并集"},
+      {label:"(c)",en:"`text` is a string. Assign to `text_plus` a copy of `text` where each run of consecutive whitespace is replaced by a single '+'.",q:"text_plus = 把 text 中连续空白都换成单个 '+'",a:"text_plus = '+'.join(text.split())"},
+      {label:"(d)",en:"`nums1` and `nums2` are equal-length lists of numbers. Assign to `nums3` a list where each element is the product of the corresponding elements of `nums1` and `nums2`.",q:"nums3 = nums1 与 nums2 对应位置元素相乘",a:"nums3 = [x * y for (x, y) in zip(nums1, nums2)]"},
+    ]},
+    { id:"Q3", title:"Question 3 · Fill in the missing lines (password validator)", marks:15, desc:"Valid if: no character occurs more than MAX_TIMES_CHAR_OCCURS times, and no character matches any recent password at the same position. Five lines covered; write each. (每空3分)",
+      code:'def password_validator(new_password, recent_passwords):\n    XXXX                              # 03  字典初始化\n    for char in new_password:         # 04\n        if char not in letters_dict:  # 05\n            XXXX                      # 06  首次出现\n        else:\n            letters_dict[char] += 1   # 08\n    XXXX                              # 09  超过两次?\n        return False\n    XXXX                              # 11  遍历近期密码\n        num = min(len(recent), len(new_password))\n        for i in range(num):\n            if new_password[i] == recent[i]:\n                return False\n    XXXX                              # 17  全部通过',
+      parts:[
+      {label:"03",en:"What has been covered up at line 03? (initialise the dictionary)",q:"字典初始化",a:"letters_dict = {}"},
+      {label:"06",en:"What has been covered up at line 06? (first occurrence of char)",q:"某字符首次出现",a:"letters_dict[char] = 1"},
+      {label:"09",en:"What has been covered up at line 09? (does any character occur too many times?)",q:"判断是否有字符出现超过限定次数",a:"if max(letters_dict.values()) > MAX_TIMES_CHAR_OCCURS:"},
+      {label:"11",en:"What has been covered up at line 11? (loop over each recent password)",q:"遍历每个近期密码",a:"for recent in recent_passwords:"},
+      {label:"17",en:"What has been covered up at line 17? (all checks passed)",q:"全部检查通过",a:"return True"},
+    ]},
+    { id:"Q4", title:"Question 4 · Debugging (longest common prefix)", marks:10, desc:"common_prefix() should return the longest common prefix of words, or None if there is none — but it has several bugs. (改错)",
+      code:'def common_prefix(words):\n    if len(words) < 0:          # 02\n        return None\n    prefix = words[0]           # 05\n    for word in words[1:]:      # 06\n        while prefix != word[:len(prefix)]:  # 07\n            prefix = prefix[:-2]             # 08\n    return prefix               # 10',
+      parts:[
+      {label:"(a)",en:"What does common_prefix([\"rainy\",\"rainbow\"]) actually return (value + type)? What should it return?",q:'common_prefix(["rainy","rainbow"])：实际返回？应返回？',a:"实际 'rai' (str)；应是 'rain' (str)。因为第8行每次砍掉2个字符砍过头了。"},
+      {label:"(b)",en:"What does common_prefix([\"apple\",\"app\",\"apricot\"]) actually return? What should it return?",q:'common_prefix(["apple","app","apricot"])：实际？应？',a:"实际 'a' (str)；应是 'ap' (str)。同样是砍2个的 bug。"},
+      {label:"(c)",en:"Identify the error responsible for (a) and (b), and give one replacement line as a minimal fix.",q:"(a)(b) 的根本错误，给一行最小修正",a:"Line 08: prefix = prefix[:-1]   # 一次只砍一个"},
+      {label:"(d)",en:"Find two further errors: give a call that exposes each, a fix, and a description.",q:"再找两个隐藏错误：暴露调用 + 修正 + 描述",a:"common_prefix([]) 应返回 None，实际第5行 words[0] → IndexError。\n修正 Line02: if not words:\n另一个错误：空列表情形会返回空字符串 '' 而非 None。"},
+    ]},
+    { id:"Q5", title:"Question 5 · Write functions (Zoomerbinis tuples)", marks:30, desc:"A zoomerbini is a tuple of attribute values, e.g. ('wav','red','tik'); zbinis is a list of them. ATTRS / ATTRS_VALUES are global constants. (大题：元组+排序+zip，无递归)",
+      parts:[
+      {label:"(a) 6分",en:"Write compatible(zbini1, zbini2): return True if the two zoomerbinis share at least one attribute value (in the same position), False otherwise.",q:"两者至少一个属性相同→True",a:"def compatible(zbini1, zbini2):\n    return any(a1 == a2 for a1, a2 in zip(zbini1, zbini2))\n# zip 配对每个属性，any 只要一个相等就 True"},
+      {label:"(b) 8分",en:"Write remove_all(zbinis, attr, value): return a copy of zbinis with every zoomerbini whose `attr` equals `value` removed, preserving order.",q:"去掉该属性=value 的，保留顺序，返回副本",a:"def remove_all(zbinis, attr, value):\n    result = []\n    for zbini in zbinis:\n        if zbini[ATTRS.index(attr)] != value:\n            result.append(zbini)\n    return result\n# ATTRS.index(attr) 找出该属性在元组里的位置"},
+      {label:"(c) 8分",en:"Write indices_by_similarity(zbinis, zbini): return the indices of zbinis ordered by number of attributes shared with `zbini`, most first; break ties by original order.",q:"按与 zbini 相同属性数从多到少返回索引，平局保持原序",a:"def indices_by_similarity(zbinis, zbini):\n    def sim(a, b):\n        return sum(x == y for x, y in zip(a, b))\n    pairs = [(-sim(z, zbini), i) for i, z in enumerate(zbinis)]\n    pairs.sort()\n    return [p[1] for p in pairs]\n# 技巧:排 (-相同数, 原索引) 元组 → 多的在前、平局按原序"},
+      {label:"(d) 8分",en:"Write minimal_removal(zbinis): return the indices of the fewest zoomerbinis to remove so that all remaining ones share at least one attribute value.",q:"删最少的，使剩下的至少一个属性全相同，返回被删索引",a:"def minimal_removal(zbinis):\n    best = list(range(len(zbinis)))\n    for values in zip(*zbinis):            # 按列(属性)看\n        keep = max(set(values), key=values.count)  # 出现最多的值\n        rem = [i for i, v in enumerate(values) if v != keep]\n        if len(rem) < len(best):\n            best = rem\n    return best\n# zip(*zbinis) 把'按行'转成'按列'，每个属性留多数值、删少数"},
+    ]},
+    { id:"Q6", title:"Question 6 · Short answer (theory) ⚠新增", marks:11, desc:"Non-programming questions from lectures. 2025 练习卷也考了(见 2025 卷 Part 7)，按必考准备！", parts:[
+      {label:"(a) 4分",en:"Describe two ethical concerns a programmer should consider when collecting data.",q:"收集数据时程序员应关注的两个伦理问题",a:"任答其二并解释：dual use(双重用途/被滥用)、ethical data use(知情同意/隐私)、bias and fairness(偏见与公平)。每个 1 分识别 + 1 分解释。"},
+      {label:"(b) 4分",en:"Describe two main limitations of single-byte text encodings.",q:"单字节文本编码的两个主要局限",a:"① 无法编码字符量大的语言(中文/日文/韩文)；② 无法在一个文档里混多种语言(如希腊+西里尔字母)。"},
+      {label:"(c) 3分",en:"What is memoisation, and why would you use it?",q:"什么是 memoisation，为什么用它？",a:"把昂贵函数调用的结果存起来以便复用。当函数被相同输入多次调用时避免重复计算，提升效率。"},
+    ]},
+  ],
+};
+
+const EXAM2025 = {
+  title: "COMP10001 · 2025 练习卷 (Canvas · 完整版)",
+  time: "Part1-3 预测/写一行/多选 · Part4 填空15分 · Part5 改错10分 · Part6 写函数22分 · Part7 理论11分 —— 结构和正式期末完全对齐",
+  questions: [
+    { id:"P1", title:"Part 1 · Predict value + type", marks:18, desc:"For each expression, write the value AND its type, or the error that arises. (每题2分)", parts:[
+      {label:"Q1",q:"8 // 3 * 2 + 1",a:"5  (int) — 8//3=2, ×2=4, +1"},
+      {label:"Q2",q:'"Py" + "thon"[1:3]',a:"'Pyho'  (str) — 切片先算: 'thon'[1:3]='ho'  ⚠陷阱"},
+      {label:"Q3",q:"[10, 20, 30][1:3]",a:"[20, 30]  (list)"},
+      {label:"Q4",q:"{1, 2, 3} & {3, 4, 5}",a:"{3}  (set) — & 交集"},
+      {label:"Q5",q:'"  hello world  ".strip().upper()',a:"'HELLO WORLD'  (str) — strip去两头空格，中间空格保留"},
+      {label:"Q6",q:"3 * [1, 2]",a:"[1, 2, 1, 2, 1, 2]  (list)"},
+      {label:"Q7",q:"5 + 4 / 2 * 3",a:"11.0  (float) — / 给float: 4/2=2.0, ×3=6.0, +5  ⚠类型float"},
+      {label:"Q8",q:"bin(0x10 + 0b101)",a:"'0b10101'  (str) — 0x10=16, 0b101=5, 21→二进制"},
+      {label:"Q9",q:"[x % 3 for x in range(1, 5)]",a:"[1, 2, 0, 1]  (list)"},
+    ]},
+    { id:"P2", title:"Part 2 · Single assignment statements", marks:16, desc:"Write a SINGLE assignment statement; multiple statements score 0. (每题4分)", parts:[
+      {label:"Q10",en:"`values` is a list of integers. Write a single statement that sets `has_zero` to True if any element of `values` equals 0, and False otherwise.",q:"values 是整数列表。任一元素等于0则 has_zero=True，否则 False",a:"has_zero = 0 in values\n# 或 any(x == 0 for x in values)"},
+      {label:"Q11",en:"`s` is a string. Assign to `t` a copy of `s` with all spaces replaced by '-'.",q:"s 是字符串。把 s 中所有空格换成 '-' 赋给 t",a:"t = s.replace(' ', '-')"},
+      {label:"Q12",en:"`data` is a dictionary whose values are unique and hashable. Assign to `swapped` a dictionary with the keys and values of `data` swapped.",q:"data 是字典(值唯一可哈希)。把键值互换赋给 swapped",a:"swapped = {v: k for k, v in data.items()}"},
+      {label:"Q13",en:"`password` is a string. Assign to `secure_pw` a copy of `password` where every vowel ('aeiou', case-insensitive) is replaced by '*'.",q:"password 是字符串。把每个元音(aeiou不分大小写)换成 '*' 赋给 secure_pw",a:"secure_pw = ''.join('*' if c.lower() in 'aeiou' else c for c in password)"},
+    ]},
+    { id:"P3", title:"Part 3 · Select ALL that apply ⚠新题型", marks:8, desc:"Tick every correct option. (每题2分；2023/24期末没有此类题)", parts:[
+      {label:"Q14",en:"Which of the following conversions raise an error? Select all that apply.\n  int(\"3.14\")\n  list(\"hello\")\n  tuple([1,2,3])\n  float(\"text\")\n  set(123)",q:"哪些转换会报错？(全选)",a:"会报错: int(\"3.14\")、float(\"text\")、set(123)\n〔int不能读带小数点的字符串→ValueError；float(\"text\")→ValueError；set(123) int不可迭代→TypeError。list/tuple那两个正常〕"},
+      {label:"Q15",en:"Which of the following operations do NOT raise an error? Select all that apply.\n  [1,2] * \"3\"\n  \"Python\" in \"I love Python\"\n  3.14 // 1.5\n  10 and \"2\"\n  {\"a\":1} + {\"b\":2}",q:"哪些操作【不】报错？(全选)",a:"不报错: \"Python\" in \"I love Python\"、3.14 // 1.5(=2.0)、10 and \"2\"(=\"2\")\n〔列表×字符串、字典+字典 会报TypeError〕"},
+      {label:"Q16",en:"Which of the following produce the dictionary {1:1, 2:4, 3:9}? Select all that apply.\n  {str(x): x**2 for x in range(1,4)}\n  {x: x*2 for x in range(1,4)}\n  dict([(x, x**2) for x in [1,2,3]])\n  {k: k**2 for k in [3,2,1]}\n  {x: x**2 for x in (1,2,3)}",q:"哪些能生成 {1:1, 2:4, 3:9}？(全选)",a:"能: 后三个 dict([...])、{k:k**2 for k in [3,2,1]}、{x:x**2 for x in (1,2,3)}\n〔str(x)把键变成字符串✗；x*2值不对✗；字典不看顺序，[3,2,1]生成的也相等〕"},
+      {label:"Q17",en:"Which statements about Python functions are true? Select all that apply.\n  A function can be assigned to a variable\n  A function definition needs at least one parameter\n  return may appear only once in a function\n  Variables inside a function are local by default\n  Default parameter values are re-evaluated on every call\n  Two functions may have parameters with the same name",q:"关于Python函数，哪些为真？(全选)",a:"为真: 函数可赋值给变量、函数内变量默认局部、两个函数可有同名参数\n〔不需至少一个参数✗；return可多次✗；默认值只在定义时求值一次✗(经典坑)〕"},
+    ]},
+    { id:"P4", title:"Part 4 · Fill in the missing lines (Q18-22)", marks:15, desc:"larger_than_previous(nums, query): return True if query appears in nums AND every integer appearing before it is smaller. (每题3分)",
+      code:'def larger_than_previous(nums, query):\n    # 检查 query 是否在 nums 中并取其索引\n    XXXX            # Line A\n    index = 0\n    for i in range(len(nums)):\n        XXXX        # Line B\n            has_query = True\n            XXXX    # Line C\n            break\n    # 检查之前的整数是否都比 query 小\n    is_larger_than_previous = True\n    XXXX            # Line D\n        if nums[j] > query:\n            is_larger_than_previous = False\n    XXXX            # Line E',
+      parts:[
+      {label:"Q18 (A)",en:"What has been covered up at Line A? (initialisation before the loop)",q:"Line A：循环前初始化",a:"has_query = False"},
+      {label:"Q19 (B)",en:"What has been covered up at Line B? (test for finding query)",q:"Line B：找到 query 的判断",a:"if nums[i] == query:"},
+      {label:"Q20 (C)",en:"What has been covered up at Line C? (record the index)",q:"Line C：记录索引",a:"index = i"},
+      {label:"Q21 (D)",en:"What has been covered up at Line D? (loop over the positions before query)",q:"Line D：遍历 query 之前的位置",a:"for j in range(index):"},
+      {label:"Q22 (E)",en:"What has been covered up at Line E?",q:"Line E：返回结果",a:"return has_query and is_larger_than_previous\n# 两个条件都满足才 True（已由后续照片确认这就是 Q22）"},
+    ]},
+    { id:"P5", title:"Part 5 · Debugging match_prefix (Q23-31)", marks:10, desc:"match_prefix(query, words): return the list of strings in words that contain query as a prefix, case-insensitive; if there is no such string, return None instead. The function has 3 bugs — 流程和 2023/2024 的 Q4 改错完全同款。",
+      code:'def match_prefix(query, words):\n    \'\'\'\n    Given a possibly-empty list of strings `words`,\n    return the list of strings in `words` that contain\n    `query` as a prefix, case-insensitive. If there is\n    no such string in `words`, return None instead\n    \'\'\'\n    if len(words) != 0:                       # 02\n        prefix_list = []                      # 03\n        for word in words:                    # 04\n            word_prefix = word[:len(query)-1] # 05\n            if query == word_prefix.lower():  # 06\n                prefix_list.append(word)      # 07\n        return prefix_list                    # 08',
+      parts:[
+      {label:"Q23 1分",en:"Trace the computation performed for match_prefix('app', ['application']). Write both the return value and its type, or indicate in English what error will arise.",q:"追踪 match_prefix('app', ['application'])：实际返回的值和类型？",a:"[]  (空 list)\nword_prefix = word[:len('app')-1] = word[:2] = 'ap'\n'app' == 'ap' 为 False → 什么都没 append → 返回 []。"},
+      {label:"Q24 1分",en:"Now write the output that SHOULD have been returned for that input if the function was working correctly (value and type).",q:"如果函数正确工作，该调用应返回什么？(值+类型)",a:"['application']  (list)\n'application' 确实以 'app' 开头。"},
+      {label:"Q25 1分",en:"Next, trace the function call match_prefix('begin', ['beginning', 'ending']). Write the return value and its type, or the error that arises.",q:"追踪 match_prefix('begin', ['beginning', 'ending'])：实际返回？",a:"[]  (空 list)\n切片 word[:len('begin')-1] = word[:4]，只取 'begi' / 'endi'，\n和 'begin' 都不相等 → []。"},
+      {label:"Q26 1分",en:"Write the output that should have been returned for that input if the function was working correctly.",q:"该调用正确应返回什么？",a:"['beginning']  (list)\n只有 'beginning' 以 'begin' 开头。"},
+      {label:"Q27 2分",en:"One error was responsible for the undesired behaviour revealed in Q23 and Q25. Identify a minimal fix: state the line that is to change, then provide one replacement line that corrects it.",q:"导致 Q23/Q25 错误的是哪一行？给出一行最小修正(写整行)",a:"错误行: word_prefix = word[:len(query)-1]\n切片少切了一个字符(off-by-one)，前缀永远比 query 短。\n修正:   word_prefix = word[:len(query)]"},
+      {label:"Q28 1分",en:"There are two further errors present that are not revealed by the previous two tests. Write a function call that would expose one of these other two errors (you may choose either).",q:"函数还有两个隐藏错误。写一个能暴露其中之一的函数调用(任选其一)",a:"暴露'无匹配应返回 None'：\nmatch_prefix('app', ['banana'])\n或暴露'query 含大写匹配不上'：\nmatch_prefix('APP', ['apple'])"},
+      {label:"Q29 1分",en:"Trace the function call you wrote in Q28: write the return value and its type (or the error). Also write the output that SHOULD have been returned for that input.",q:"追踪你 Q28 写的调用：实际返回？正确应返回？",a:"以 match_prefix('app', ['banana']) 为例：\n实际返回 []  (list)；\n按 docstring '没有符合的返回 None'，应返回 None (NoneType)。\n〔若选 match_prefix('APP', ['apple'])：实际 []，应为 ['apple']〕"},
+      {label:"Q30 1分",en:"Identify a minimal fix for this error: state the line to change, then provide one replacement line. Ensure you provide the ENTIRE line of code, not just the line number.",q:"为该错误给一行最小修正(写整行代码，不只是行号)",a:"把 return prefix_list 改成:\nreturn prefix_list if prefix_list else None\n# 没有任何匹配(空列表)时返回 None，有匹配时返回列表\n〔若修的是大小写错误: if query.lower() == word_prefix.lower():〕"},
+      {label:"Q31 1分",en:"Now briefly describe the other error in the function in one sentence. You do not need to specify how to correct it.",q:"用一句话描述另一个错误(不用给修正)",a:"只对 word_prefix 调用了 .lower()，query 本身没有转小写，\n所以含大写字母的 query 永远匹配不上，违反'不分大小写'的要求。\n〔如果你 Q28-30 修的是大小写，那这里就答: 没有匹配时返回 [] 而不是 None〕"},
+    ]},
+    { id:"P6a", title:"Part 6 · Q32 Write similarity()", marks:6, desc:"Textoggle board = list of lists, at least 2x2, no blanks. 不能用 Tab，缩进打 4 个空格！",
+      parts:[
+      {label:"Q32 6分",en:"Write a Python function similarity(board, char) that takes a board (list of lists) and char (single-character string). Return a non-negative integer representing the number of times that char appears on the board.\n>>> similarity([['A','B','C'], ['B','B','C'], ['A','A','A']], 'B')\n3\n>>> similarity([['A','B','C'], ['C','D','A'], ['A','A','A']], 'E')\n0",q:"统计 char 在 board 上出现的次数(非负整数)",a:"def similarity(board, char):\n    count = 0\n    for row in board:\n        for c in row:\n            if c == char:\n                count += 1\n    return count\n\n# 标准'嵌套循环 + 计数'模式，6 分白送。\n# 一行版(同样满分): \n# return sum(row.count(char) for row in board)"},
+    ]},
+    { id:"P6b", title:"Part 6 · Q33 Write most_common_letter()", marks:8, desc:"Ties broken alphabetically: 'A' beats 'B' if both occur the same number of times.",
+      parts:[
+      {label:"Q33 8分",en:"Write a Python function most_common_letter(board) that returns the character occurring most frequently on the board. In the event of a tie, the character that occurs first alphabetically should be returned.\n>>> most_common_letter([['A','B','C'], ['D','E','F'], ['A','B','B']])\n'B'\n>>> most_common_letter([['A','B','C'], ['A','B','C'], ['A','B','C']])\n'A'",q:"返回出现最多的字符；平局取字母序靠前的",a:"def most_common_letter(board):\n    counts = {}\n    for row in board:\n        for c in row:\n            counts[c] = counts.get(c, 0) + 1\n    best = None\n    for c in sorted(counts):   # 按字母序遍历\n        if best is None or counts[c] > counts[best]:\n            best = c\n    return best\n\n# 套路 = 字典计数 + sorted 处理平局：\n# 按字母序遍历时用严格大于 > 打擂台，\n# 同次数的后来者不会替换先到的 → 平局自动取字母序靠前。\n# 和 2023 Q4 most_freq_vowel 是同一个模型！"},
+    ]},
+    { id:"P6c", title:"Part 6 · Q34 Write best_word()", marks:8, desc:"Textoggle rule: each letter (other than the first) must be a horizontal or vertical (not diagonal) neighbour of the letter before it. values = letter→points dict.",
+      parts:[
+      {label:"Q34 8分",en:"Write a Python function best_word(board, values) that returns a string containing the highest-value sequence of THREE characters that can be created on the board following the Textoggle rules. The value of a sequence is the sum of its characters' values. If multiple legal sequences tie, any may be chosen.\n>>> best_word([['A','B','C'],['A','B','C'],['A','B','C']],\n...           {'A': 7, 'B': 1, 'C': 5})\n'AAA'\n>>> best_word([['A','B','B'],['B','B','B'],['C','C','C']],\n...           {'A': 7, 'B': 1, 'C': 5})\n'CCC'",q:"按 Textoggle 规则(上下左右邻居)找价值最高的 3 字符序列，平局任选",a:"def best_word(board, values):\n    rows = len(board)\n    cols = len(board[0])\n    moves = [(0, 1), (0, -1), (1, 0), (-1, 0)]\n    best = None\n    best_val = -1\n    for r in range(rows):\n        for c in range(cols):\n            for dr1, dc1 in moves:\n                r2, c2 = r + dr1, c + dc1\n                if not (0 <= r2 < rows and 0 <= c2 < cols):\n                    continue\n                for dr2, dc2 in moves:\n                    r3, c3 = r2 + dr2, c2 + dc2\n                    if not (0 <= r3 < rows and 0 <= c3 < cols):\n                        continue\n                    word = board[r][c] + board[r2][c2] + board[r3][c3]\n                    val = values[word[0]] + values[word[1]] + values[word[2]]\n                    if val > best_val:\n                        best_val = val\n                        best = word\n    return best\n\n# 思路：枚举起点 + 第1步方向 + 第2步方向(各4种)，\n# 越界就 continue，合法序列算总分打擂台。\n# 题目没禁止走回头路，所以 A-B-A(7+1+7=15) 和\n# C-C-C(15) 同分，平局任选都满分。\n# 关键句式: 0 <= nr < rows and 0 <= nc < cols"},
+    ]},
+    { id:"P7", title:"Part 7 · Short answer (Q35-37) ✅实锤必考", marks:11, desc:"Non-programming questions from lectures. 2024 期末考过、2025 练习卷又考——按必考准备这 11 分。",
+      parts:[
+      {label:"Q35 4分",en:"A company creates a new AI system designed to make it easier to hire graduates for programming roles. The system examines applicants' resumes and social media profiles and compares them to staff who have previously been successful in similar positions. The company claims their system will be completely fair in its hiring recommendations, as it uses computer algorithms and is thus free from human bias. Is this claim likely to be true? Explain your answer with the aid of an example relevant to this domain.",q:"AI 招聘系统对比'过去成功员工'，公司声称用算法所以无偏见、完全公平。成立吗？结合本领域举例。",a:"不成立。AI 从历史数据中学习，而历史数据本身包含\n过去人类招聘决策的偏见，模型会复制甚至放大这些偏见。\n\n例：如果公司过去录用的程序员以男性为主，系统会把\n'像过去成功员工'当作好简历的标准，从而系统性压低\n女性求职者的评分(如简历里出现女子学院、女性社团等\n字眼被扣分——亚马逊招聘 AI 真实案例)。\n\n答题三段式：①直接否定 ②偏见来自训练数据，与是否\n由算法执行无关 ③给一个贴合招聘场景的具体例子。\n英文关键词: trained on historical data / inherits\nhuman bias / e.g. past hires mostly male → penalises\nwomen's resumes (Amazon case)。"},
+      {label:"Q36 4分",en:"Examine the following code snippet:\n\ndef my_func(a):\n    if a == 0:\n        return '0'\n    if a == 1:\n        return '1'\n    return my_func(a-1) + my_func(a % 2)\n\nWhat will be returned by the function call my_func(4)?",q:"my_func(4) 返回什么？(递归追踪)",a:"'1010'  (str)\n\n从小往大算：\nmy_func(2) = my_func(1) + my_func(0) = '1' + '0' = '10'\nmy_func(3) = my_func(2) + my_func(1) = '10' + '1' = '101'\nmy_func(4) = my_func(3) + my_func(0) = '101' + '0' = '1010'\n\n(彩蛋：这其实就是 4 的二进制。注意 + 是字符串拼接，\n返回类型是 str 不是 int！)"},
+      {label:"Q37 3分",en:"Give an example of a problem that you may choose to use Monte Carlo Simulation to help solve. Explain what features of the problem make Monte Carlo Simulation a suitable choice, and how Monte Carlo simulation can be used to help solve the problem.",q:"举一个适合 Monte Carlo 模拟的问题；说明为什么适合、怎么用。",a:"例：估算德州扑克某起手牌的获胜概率。\n\n为什么适合：结果由大量随机因素决定(对手手牌、公共牌\n的组合数天文数字)，精确的解析计算不可行。\n\n怎么用：写程序随机发牌、模拟完整对局成千上万次，\n统计获胜局数占比 ≈ 该手牌胜率；模拟次数越多越准。\n\n英文关键词: outcome dominated by randomness / exact\nanalytical solution infeasible / run many random trials,\naggregate the results / more trials → more accurate。\n(可替换例子：估算 π、排队等待时间。三要素都要写：\n问题、为何适合、怎么模拟。)"},
+    ]},
+  ],
+};
+
+const EXAMS = [EXAM2023, EXAM2024, EXAM2025];
+
+const PATTERNS = [
+  { q:"Q1 · 预测值+类型", marks:"18-20分", always:true,
+    cn:"每年必考。必练：运算符优先级(// %)、切片(含头不含尾)、列表/字符串 * 重复、set 交并差、列表推导。2024 新增 .join()、hex()进制、and/or 返回操作数。",
+    trap:"陷阱：/ 永远给 float；切片不含末尾；and/or 返回的是操作数本身不是 True/False；True+True=2。" },
+  { q:"Q2 · 写一行赋值", marks:"16-20分", always:true,
+    cn:"每年必考。一条语句解决。工具箱：len、set(去重/并集 |)、sum、sorted、zip(配对)、enumerate、.split()、.join()、.isdigit()、.replace()。2025 还考了字典推导互换键值。",
+    trap:"常见：set 去重数个数、zip 配对相乘、推导式带 if 筛选。多条语句直接 0 分！" },
+  { q:"Q3 · 填空补全代码", marks:"15分", always:true,
+    cn:"每年必考。给一个真实功能的函数，遮住 5 行让你补。几乎都涉及：字典初始化 {} + 计数、max(dict.values())、for 遍历、return True/False、边界 if。",
+    trap:"关键：先读 docstring 和注释搞懂这函数在干嘛，再顺着上下文推每一空。" },
+  { q:"Q4 · 改错", marks:"10-15分", always:true,
+    cn:"每年必考且流程完全固定：①追踪给定调用得到实际结果(值+类型) ②写正确应返回什么 ③指出错误行+给一行最小修正 ④自己写调用暴露隐藏 bug 再修。2023=most_freq_vowel，2024=common_prefix，2025=match_prefix，一个模子。",
+    trap:"常见 bug 库：切片 off-by-one([:len(q)-1] 应 [:len(q)])、没匹配返回 [] 应返回 None、大小写只 lower 了一边、字典没初始化(KeyError)、判断条件反了、空输入边界。" },
+  { q:"Q5/Part6 · 写函数（30分级大题）", marks:"22-30分", always:true,
+    cn:"每年必考但主题每年换！2023=二维 board+递归洪水填充；2024=元组+排序+zip 筛选(无递归)；2025练习=Textoggle 二维 board：嵌套循环计数(6分)、字典计数取最大+平局取字母序(8分)、枚举上下左右邻居找最优路径(8分)。共通：基于某次 assignment，小问由易到难，核心是遍历+构造。",
+    trap:"必须全会：① 二维嵌套循环遍历/原地改 ② 字典计数+平局规则(sorted 后打擂台) ③ 邻居枚举 moves=[(0,1),(0,-1),(1,0),(-1,0)] + 越界判断 ④ 递归(2023考过，赌不得)。" },
+  { q:"Q6/Part7 · 理论简答", marks:"11分 · 2024+2025都考", always:true,
+    cn:"✅已实锤：2024 期末和 2025 练习卷都有 11 分理论简答。2024 考：数据伦理、单字节编码局限、memoisation；2025 练习卷考：AI 招聘偏见(4分)、递归手算(4分)、Monte Carlo(3分)。全部来自讲座。",
+    trap:"按必考准备！重点背：AI/数据偏见(否定+数据来源+举例三段式)、Monte Carlo(问题+为何适合+怎么模拟三要素)、memoisation、编码局限，再练递归手算(从小往大拼)。" },
+];
+
+const $ = (s, r=document) => r.querySelector(s);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+let mode='learn', lf=0, lhide=true, lq='';
+let paper=0, timerSec=120*60, timerInt=null, running=false, revealAll=false;
+const done=new Set();
+const PLABELS=['2023 S1','2024 S1','2025 练习'];
+
+/* ---------------- LEARN ---------------- */
+function buildLearn(){
+  let h='<div class="controls"><input id="search" placeholder="搜索知识点（中文或英文）…"/>'
+    +'<div class="filters">'
+    +[[0,'全部'],[3,'必考'],[2,'重点'],[1,'了解']].map(x=>`<button class="fbtn" data-action="lf" data-v="${x[0]}">${x[1]}</button>`).join('')
+    +'<button class="fbtn" data-action="lhide">隐藏不计分</button>'
+    +'<span id="lcount" class="muted"></span></div>'
+    +'<p class="hint">从 Worksheet 1 顺着往下点。每课：中文讲 → 英文讲 → 例子 → 随堂练习（输入框会判分，选择题点一下出解析）。看懂做完就勾左边方块。</p></div>';
+  LESSONS.forEach((w,wi)=>{
+    h+=`<section class="card ws" data-w="${wi}"><button class="ws-head" data-action="ws">`
+      +`<span class="chev">▸</span><span class="ws-title">W${w.n} · ${esc(w.title)}</span>`
+      +`<span class="muted ws-zh">${esc(w.zh)}</span><span class="muted ws-count" id="wsc-${wi}"></span></button>`
+      +'<div class="ws-body">';
+    w.topics.forEach((t,ti)=>{
+      h+=`<div class="topic tier-${t.pr}" data-w="${wi}" data-t="${ti}" data-pr="${t.pr}" data-text="${esc((t.en+' '+t.zh).toLowerCase())}">`
+        +'<div class="topic-head">'
+        +`<button class="chk" data-action="chk">✓</button>`
+        +`<button class="topic-title" data-action="topic"><span class="dot"></span>`
+        +`<span class="t-en">${esc(t.en)}</span><span class="muted t-zh">${esc(t.zh)}</span>`
+        +`<span class="badge">${TIERS[t.pr].zh}</span></button>`
+        +'<span class="chev">▸</span></div>'
+        +`<div class="lesson">${lessonHTML(t,wi,ti)}</div></div>`;
+    });
+    h+='</div></section>';
+  });
+  return h;
+}
+function lessonHTML(t,wi,ti){
+  let h=`<div class="box cn"><div class="lbl">中文讲解</div><p>${esc(t.cn)}</p></div>`
+    +`<div class="box en"><div class="lbl">English</div><p>${esc(t.en2)}</p></div>`;
+  if(t.eg&&t.eg.length) h+=`<div><div class="lbl">例子 Examples</div><pre class="code">${esc(t.eg.join('\n'))}</pre></div>`;
+  if(t.quiz&&t.quiz.length){
+    h+='<div><div class="lbl">随堂练习 Practice</div></div>';
+    t.quiz.forEach((q,qi)=>{ h+=quizHTML(q,wi,ti,qi); });
+  }
+  return h;
+}
+function quizHTML(q,wi,ti,qi){
+  const head=`<div class="quiz" data-w="${wi}" data-t="${ti}" data-q="${qi}"><div class="qlabel">练习 ${qi+1}`;
+  if(q.t==='mc'){
+    const opts=q.opts.map((o,oi)=>`<button class="opt" data-action="mc" data-o="${oi}">${esc(o)}</button>`).join('');
+    return head+'（选择）</div>'+`<pre class="qtext">${esc(q.q)}</pre><div class="opts">${opts}</div><div class="feedback"></div></div>`;
+  }
+  return head+'（输入答案）</div>'+`<pre class="qtext">${esc(q.q)}</pre>`
+    +(q.hint?`<div class="muted">提示：${esc(q.hint)}</div>`:'')
+    +'<div class="inrow"><input class="ans-in" placeholder="在这里打你的答案…"/>'
+    +'<button class="sbtn" data-action="submit">提交</button></div><div class="feedback"></div></div>';
+}
+function answerMC(b){
+  const quiz=b.closest('.quiz'); if(quiz.classList.contains('answered'))return;
+  const q=LESSONS[+quiz.dataset.w].topics[+quiz.dataset.t].quiz[+quiz.dataset.q];
+  const oi=+b.dataset.o; quiz.classList.add('answered');
+  quiz.querySelectorAll('.opt').forEach((o,i)=>{ if(i===q.ans)o.classList.add('correct'); else if(i===oi)o.classList.add('wrong'); else o.classList.add('dim'); });
+  const fb=quiz.querySelector('.feedback'); fb.className='feedback '+(oi===q.ans?'good':'warn');
+  fb.innerHTML=(oi===q.ans?'✅ 答对了！ ':'❌ 再看看。 ')+esc(q.ex);
+}
+function answerInput(b){
+  const quiz=b.closest('.quiz');
+  const q=LESSONS[+quiz.dataset.w].topics[+quiz.dataset.t].quiz[+quiz.dataset.q];
+  const val=quiz.querySelector('.ans-in').value;
+  const ok=q.accept.some(x=>norm(x)===norm(val));
+  const fb=quiz.querySelector('.feedback'); fb.className='feedback '+(ok?'good':'warn');
+  let html=(ok?'✅ 正确！ ':'🤔 不太对（也可能只是格式不同）。 ')+esc(q.ex);
+  if(!ok) html+='<br>参考答案：<b>'+esc(q.show)+'</b>';
+  fb.innerHTML=html;
+}
+function toggleDone(b){
+  const tp=b.closest('.topic'); const id=tp.dataset.w+'-'+tp.dataset.t;
+  if(done.has(id))done.delete(id); else done.add(id);
+  b.classList.toggle('on',done.has(id)); tp.classList.toggle('done',done.has(id));
+  updCounts();
+}
+function applyFilter(){
+  document.querySelectorAll('#learn .ws').forEach(sec=>{
+    let vis=0;
+    sec.querySelectorAll('.topic').forEach(tp=>{
+      const pr=+tp.dataset.pr; let show=true;
+      if(lhide&&pr===0)show=false;
+      if(lf!==0&&pr!==lf)show=false;
+      if(lq&&tp.dataset.text.indexOf(lq)<0)show=false;
+      tp.style.display=show?'':'none'; if(show)vis++;
+    });
+    sec.style.display=vis?'':'none';
+  });
+  updCounts();
+}
+function updCounts(){
+  let total=0,dn=0;
+  LESSONS.forEach((w,wi)=>{
+    let wt=0,wd=0;
+    w.topics.forEach((t,ti)=>{ if(t.pr>0){total++; if(done.has(wi+'-'+ti))dn++;} wt++; if(done.has(wi+'-'+ti))wd++; });
+    const c=$('#wsc-'+wi); if(c)c.textContent=wd+'/'+wt;
+  });
+  const lc=$('#lcount'); if(lc)lc.textContent='已掌握 '+dn+'/'+total;
+}
+
+/* ---------------- EXAM ---------------- */
+function buildExam(){
+  let h='<div class="papers">'+EXAMS.map((ex,i)=>`<button class="pbtn" data-action="paper" data-p="${i}">真题 ${PLABELS[i]}</button>`).join('')+'</div>';
+  h+='<div class="card examhead"><h2 id="ex-title"></h2><p class="muted" id="ex-time"></p>'
+    +'<div class="timerrow"><span class="timer" id="timer">120:00</span>'
+    +'<button class="fbtn" data-action="tstart" id="tstart">开始计时</button>'
+    +'<button class="fbtn" data-action="treset">重置</button>'
+    +'<button class="fbtn" data-action="zhToggle" id="zhBtn">考试模式(隐藏中文)</button>'
+    +'<button class="fbtn" data-action="revealAll" id="revAll" style="margin-left:auto">显示全部答案</button></div>'
+    +'<p class="warn-banner">题干是英文原版措辞(和正式考卷一样)，紫色小字是中文辅助——开"考试模式"可隐藏中文练读题。每题下面的黄色框先自己写答案，写完再点"看答案"对照。你写的内容切换试卷也会保留。</p></div>';
+  h+='<div id="papers-body"></div>';
+  return h;
+}
+const myAnswers = {};   // 记住你写过的答案: key = 试卷|大题|小题
+function renderPaper(){
+  const ex=EXAMS[paper];
+  $('#ex-title').textContent=ex.title; $('#ex-time').textContent=ex.time;
+  let h='';
+  ex.questions.forEach(Q=>{
+    h+='<section class="card"><div class="qhead"><span class="qh-title">'+esc(Q.title)+'</span><span class="muted">'+Q.marks+' marks</span></div>';
+    if(Q.desc)h+='<p class="qdesc muted">'+esc(Q.desc)+'</p>';
+    if(Q.code)h+='<pre class="code dark">'+esc(Q.code)+'</pre>';
+    h+='<div class="parts">';
+    Q.parts.forEach(p=>{
+      const key=paper+'|'+Q.id+'|'+p.label;
+      const stem=p.en?p.en:p.q;                 // 有英文用英文当题干，否则(纯代码题)直接用 q
+      h+='<div class="epart"><div class="prow"><span class="plabel">'+esc(p.label)+'</span><div style="flex:1">'
+        +'<pre class="qtext">'+esc(stem)+'</pre>'
+        +(p.en&&p.q?'<div class="zhq">中文：'+esc(p.q)+'</div>':'')
+        +'</div></div>'
+        +'<textarea class="my-ans" data-k="'+esc(key)+'" placeholder="先在这里写你的答案(代码/英文)，再点下面看答案对照…">'+esc(myAnswers[key]||'')+'</textarea>'
+        +'<button class="sbtn reveal" data-action="reveal">看答案</button>'
+        +'<pre class="answer">'+esc(p.a)+'</pre></div>';
+    });
+    h+='</div></section>';
+  });
+  $('#papers-body').innerHTML=h;
+  document.querySelectorAll('.pbtn').forEach((b,i)=>b.classList.toggle('active',i===paper));
+  revealAll=false; const r=$('#revAll'); if(r)r.textContent='显示全部答案';
+}
+function updTimer(){const m=String(Math.floor(timerSec/60)).padStart(2,'0'),s=String(timerSec%60).padStart(2,'0');const t=$('#timer');if(t)t.textContent=m+':'+s;}
+
+/* ---------------- PATTERNS ---------------- */
+function buildPatterns(){
+  let h='<div class="card"><h2>出题规律 · 2023 / 2024 / 2025 对比</h2>'
+    +'<p class="muted">大题结构每年稳定。Q1–Q4 是"会就拿分"的主战场(约60分)，写函数大题是分水岭(主题每年换)，理论简答 11 分已连续两年出现。<b style="color:#e5484d">2025 练习卷新增 Part 3「select all 多选题」，且完整覆盖 改错(Part5)+写函数(Part6)+理论(Part7)，结构与正式期末对齐。</b></p></div>';
+  PATTERNS.forEach(p=>{
+    h+='<section class="card"><div class="qhead"><span class="qh-title">'+esc(p.q)+'</span>'
+      +'<span class="badge2">'+esc(p.marks)+'</span>'
+      +'<span class="badge '+(p.always?'tag-must':'tag-maybe')+'">'+(p.always?'每年必考':'需确认')+'</span></div>'
+      +'<p>'+esc(p.cn)+'</p><p class="warn-banner" style="margin:0 14px 12px">'+esc(p.trap)+'</p></section>';
+  });
+  h+='<div class="card tipbox"><b>三天冲刺顺序</b><ol>'
+    +'<li>先把【跟学】红点必考过一遍(W1-4、W8-9、W13-14、W17、W19)，边做练习。</li>'
+    +'<li>狂练 Q1/Q2/Q4 这三类(约50-60分最稳)——【真题】三套都做，改错四步流程(追踪→应为→修正→自找bug)练到条件反射。</li>'
+    +'<li>写函数大题三件套练熟：二维嵌套循环计数、字典计数+平局取字母序、邻居枚举(moves+越界判断)，外加递归。</li>'
+    +'<li>理论 11 分已实锤：背熟 AI/数据偏见三段式、Monte Carlo 三要素、memoisation、编码局限，再手算几道递归。</li></ol></div>';
+  return h;
+}
+
+/* ---------------- WIRING ---------------- */
+function setMode(m){
+  mode=m;
+  ['learn','exam','patterns'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==m));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.m===m));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-action]'); if(!b)return;
+  const a=b.dataset.action;
+  if(a==='tab')setMode(b.dataset.m);
+  else if(a==='ws')b.closest('.ws').classList.toggle('open');
+  else if(a==='topic')b.closest('.topic').classList.toggle('open');
+  else if(a==='chk')toggleDone(b);
+  else if(a==='mc')answerMC(b);
+  else if(a==='submit')answerInput(b);
+  else if(a==='lf'){lf=+b.dataset.v;document.querySelectorAll('[data-action=lf]').forEach(x=>x.classList.toggle('active',+x.dataset.v===lf));applyFilter();}
+  else if(a==='lhide'){lhide=!lhide;b.classList.toggle('active',!lhide);b.textContent=lhide?'隐藏不计分':'显示不计分';applyFilter();}
+  else if(a==='paper'){paper=+b.dataset.p;renderPaper();}
+  else if(a==='reveal'){const p=b.closest('.epart');const o=p.classList.toggle('open');b.textContent=o?'隐藏答案':'看答案';}
+  else if(a==='revealAll'){revealAll=!revealAll;document.querySelectorAll('#exam .epart').forEach(p=>p.classList.toggle('open',revealAll));document.querySelectorAll('#exam .reveal').forEach(x=>x.textContent=revealAll?'隐藏答案':'看答案');b.textContent=revealAll?'隐藏全部答案':'显示全部答案';}
+  else if(a==='zhToggle'){const ex=$('#exam');const off=ex.classList.toggle('zh-off');b.textContent=off?'显示中文辅助':'考试模式(隐藏中文)';b.classList.toggle('active',off);}
+  else if(a==='tstart'){running=!running;b.textContent=running?'暂停':'开始计时';if(running){timerInt=setInterval(()=>{if(timerSec>0)timerSec--;updTimer();},1000);}else clearInterval(timerInt);}
+  else if(a==='treset'){timerSec=120*60;running=false;clearInterval(timerInt);updTimer();const t=$('#tstart');if(t)t.textContent='开始计时';}
+});
+document.addEventListener('input',e=>{
+  if(e.target.classList&&e.target.classList.contains('my-ans')){
+    myAnswers[e.target.dataset.k]=e.target.value;
+  }
+});
+function init(){
+  $('#learn').innerHTML=buildLearn();
+  $('#exam').innerHTML=buildExam();
+  $('#patterns').innerHTML=buildPatterns();
+  $('#search').addEventListener('input',e=>{lq=e.target.value.trim().toLowerCase();applyFilter();});
+  document.querySelector('[data-action=lf][data-v="0"]').classList.add('active');
+  applyFilter();
+  renderPaper(); updTimer();
+  setMode('learn');
+}
+init();
+
+</script></body></html>
